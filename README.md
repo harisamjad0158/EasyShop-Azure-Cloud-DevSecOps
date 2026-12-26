@@ -2,6 +2,9 @@
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/) [![Node.js](https://img.shields.io/badge/Node.js-24-green?logo=node.js)](https://nodejs.org/) [![MongoDB](https://img.shields.io/badge/MongoDB-8.0-green?logo=mongodb)](https://www.mongodb.com/) [![Azure](https://img.shields.io/badge/Azure-planned-0078D4)](https://azure.microsoft.com/) [![MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
+<img width="239" height="162" alt="{3FD9C22C-663E-42C1-A0CB-983CEC5FAA5E}" src="https://github.com/user-attachments/assets/90645bf6-21bc-476e-a680-0ba35f815b26" />
+<img width="180" height="196" alt="{B1CB8601-8FCC-4D6B-A710-AE88417EB8BB}" src="https://github.com/user-attachments/assets/4d210f22-f690-4e58-88d0-623119fdcb18" />
+
 EasyShop is a containerized online store and an Azure DevSecOps implementation project. The storefront retains the upstream catalogue of 516 products across nine departments, with responsive themes, customer accounts, shopping carts and transactional ordering. The local application is implemented; Azure delivery is the next engineering milestone.
 
 ![EasyShop storefront](docs/images/home-light.png)
