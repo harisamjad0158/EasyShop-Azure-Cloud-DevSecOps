@@ -68,6 +68,7 @@ pipeline {
                     docker version
                     az version
                     gitleaks version
+                    sonar-scanner --version
 
                     mkdir -p reports/ci
 
@@ -183,10 +184,16 @@ pipeline {
                             npm run lint
                             npm run typecheck
                             npm test -- \
+                                --coverage \
                                 --reporter=default \
                                 --reporter=junit \
                                 --outputFile=reports/ci/unit-tests.xml
                         '
+
+                    test -s coverage/lcov.info
+                    mkdir -p reports/ci/coverage
+                    cp coverage/lcov.info coverage/coverage-summary.json \
+                        reports/ci/coverage/
                 '''
             }
 
@@ -196,6 +203,35 @@ pipeline {
                         testResults: 'reports/ci/unit-tests.xml',
                         allowEmptyResults: false
                     )
+                }
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    sh '''
+                        set -eu
+
+                        sonar-scanner \
+                            -Dsonar.scm.revision="$GIT_SHA" \
+                            -Dsonar.buildString="$BUILD_NUMBER"
+                    '''
+                }
+            }
+        }
+
+        stage('SonarQube Quality Gate') {
+            steps {
+                // SonarQube has no webhook to Jenkins, because it refuses
+                // loopback targets. Wait for the report here, so that
+                // waitForQualityGate finds a finished task.
+                withSonarQubeEnv('SonarQube') {
+                    sh 'bash scripts/ci/sonar-report.sh reports/ci'
+                }
+
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
                 }
             }
         }

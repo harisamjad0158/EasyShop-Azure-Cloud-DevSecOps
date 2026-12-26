@@ -1,6 +1,7 @@
 'use client';
 
 import { Banknote, Lock, ShoppingCart } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import { TotalsTable, variantText } from '@/components/cart/Lines';
@@ -47,6 +48,7 @@ function Address({ prefix, name }: { prefix: 'shipping' | 'billing'; name?: stri
 
 export default function CheckoutForm({ user, buyNow, paypal, payment }: Props) {
   const dispatch = useAppDispatch();
+  const router = useRouter();
   const cart = useAppSelector((state) => state.cart);
   const [single, setSingle] = useState<Quote | null>(null);
   const [method, setMethod] = useState<'COD' | 'paypal'>('COD');
@@ -110,7 +112,7 @@ export default function CheckoutForm({ user, buyNow, paypal, payment }: Props) {
       }
       clearCheckoutKey();
       if (!buyNow) dispatch(setCart({ lines: [], totals: null }));
-      window.location.assign(`/checkout/success?order=${order._id}`);
+      router.push(`/checkout/success?order=${order._id}`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'The order could not be placed. Please try again.');
       submitting.current = false;
