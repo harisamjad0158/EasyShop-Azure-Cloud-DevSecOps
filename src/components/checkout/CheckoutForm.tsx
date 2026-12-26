@@ -30,11 +30,14 @@ type Props = {
 };
 
 function Address({ prefix, name }: { prefix: 'shipping' | 'billing'; name?: string }) {
-  const input = (key: string, label: string, autoComplete: string, maxLength: number, className = '', value?: string) => (
-    <label className={cn('block text-sm font-medium', className)}>{label}
-      <input className="field mt-1.5" name={`${prefix}.${key}`} required maxLength={maxLength} autoComplete={`${prefix} ${autoComplete}`} defaultValue={value} pattern=".*\S.*" title="Please fill in this field" />
-    </label>
-  );
+  const input = (key: string, label: string, field: string, maxLength: number, className = '', value?: string) => {
+    const autoComplete = `${prefix} ${field}`;
+    return (
+      <label className={cn('block text-sm font-medium', className)}>{label}
+        <input className="field mt-1.5" name={`${prefix}.${key}`} required maxLength={maxLength} autoComplete={autoComplete} defaultValue={value} pattern=".*\S.*" title="Please fill in this field" />
+      </label>
+    );
+  };
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {input('title', 'Full name', 'name', 200, 'sm:col-span-2', name)}
@@ -143,14 +146,14 @@ export default function CheckoutForm({ user, buyNow, paypal, payment }: Props) {
           <div className="clear-both grid gap-3">
             <label className={cn('flex items-start gap-4 rounded-md border p-4', method === 'COD' && 'border-accent ring-1 ring-accent')}>
               <input type="radio" name="method" className="mt-1 h-4 w-4 accent-[#FFC400]" checked={method === 'COD'} onChange={() => setMethod('COD')} data-testid="pay-cod" />
-              <span className="flex-1"><span className="block font-semibold">Cash on delivery</span><span className="text-sm text-muted">Pay the courier when your order arrives.</span></span>
+              <span className="flex-1 font-semibold">Cash on delivery<span className="block text-sm font-normal text-muted">Pay the courier when your order arrives.</span></span>
               <Banknote className="h-6 w-6 text-muted" aria-hidden />
             </label>
             <label className={cn('flex items-start gap-4 rounded-md border p-4', method === 'paypal' && 'border-accent ring-1 ring-accent', !paypal.enabled && 'opacity-70')}>
               <input type="radio" name="method" className="mt-1 h-4 w-4 accent-[#FFC400]" disabled={!paypal.enabled} checked={method === 'paypal'} onChange={() => setMethod('paypal')} data-testid="pay-paypal" />
-              <span className="flex-1">
-                <span className="block font-semibold">PayPal{paypal.enabled && paypal.environment !== 'live' && <span className="ml-2 rounded bg-surface px-1.5 py-0.5 text-xs font-medium">{paypal.environment === 'mock' ? 'Mock, no real payment' : 'Sandbox, no real payment'}</span>}</span>
-                <span className="text-sm text-muted">{paypal.enabled ? 'You confirm the payment on PayPal and come back here.' : 'Not set up on this server yet.'}</span>
+              <span className="flex-1 font-semibold">
+                PayPal{paypal.enabled && paypal.environment !== 'live' && <span className="ml-2 rounded bg-surface px-1.5 py-0.5 text-xs font-medium">{paypal.environment === 'mock' ? 'Mock, no real payment' : 'Sandbox, no real payment'}</span>}
+                <span className="block text-sm font-normal text-muted">{paypal.enabled ? 'You confirm the payment on PayPal and come back here.' : 'Not set up on this server yet.'}</span>
               </span>
             </label>
           </div>

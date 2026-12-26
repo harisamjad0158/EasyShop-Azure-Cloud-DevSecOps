@@ -10,8 +10,11 @@ import { cn } from '@/lib/utils';
 
 import ProductImage from './ProductImage';
 
+const ZOOM_KEYS: Record<string, number | undefined> = { '+': ZOOM_STEP, '=': ZOOM_STEP, '-': 1 / ZOOM_STEP };
+
 /** Zoomable picture: buttons, wheel, click, pinch, drag and the + - 0 keys. */
 function ZoomStage({ src, title }: { src: string; title: string }) {
+  const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, Point>());
   const gesture = useRef({ start: { x: 0, y: 0 }, moved: false });
@@ -35,17 +38,23 @@ function ZoomStage({ src, title }: { src: string; title: string }) {
     return () => element.removeEventListener('wheel', onWheel);
   }, []);
 
+  // The keys work while the focus is on any of the zoom buttons.
+  useEffect(() => {
+    const element = root.current!;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const factor = ZOOM_KEYS[event.key];
+      if (event.key === '0') setView(RESET_VIEW);
+      else if (factor) setView((v) => zoomAt(v, v.scale * factor, { x: 0, y: 0 }, stage.current!.getBoundingClientRect()));
+    };
+    element.addEventListener('keydown', onKeyDown);
+    return () => element.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const zoomed = view.scale > MIN_ZOOM;
   const control = 'flex h-11 w-11 items-center justify-center rounded-full border border-[#dfe3e9] bg-white text-[#1F2937] hover:bg-[#f5f6f8] disabled:opacity-40';
 
   return (
-    <div
-      onKeyDown={(event) => {
-        if (event.key === '+' || event.key === '=') zoomBy(ZOOM_STEP);
-        else if (event.key === '-') zoomBy(1 / ZOOM_STEP);
-        else if (event.key === '0') setView(RESET_VIEW);
-      }}
-    >
+    <div ref={root}>
       <div
         ref={stage}
         className={cn('relative h-[min(70dvh,44rem)] touch-none select-none overflow-hidden bg-white', zoomed ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in')}

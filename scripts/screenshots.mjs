@@ -4,7 +4,8 @@ import { chromium } from '@playwright/test';
 
 const BASE = 'http://127.0.0.1:3301';
 const browser = await chromium.launch({ channel: 'chrome' });
-const open = async (colorScheme = 'light', viewport = { width: 1440, height: 900 }) => {
+const DESKTOP = { width: 1440, height: 900 };
+const open = async (colorScheme = 'light', viewport = DESKTOP) => {
   const page = await browser.newPage({ colorScheme, viewport, reducedMotion: 'reduce', deviceScaleFactor: viewport.width < 500 ? 2 : 1 });
   const goto = async (path) => { await page.goto(BASE + path); await page.locator('html[data-ready]').waitFor({ state: 'attached' }); };
   const shot = async (name) => {

@@ -47,7 +47,7 @@ export default function CompareTable() {
   if (!shown.length) return <div className="h-72 animate-pulse rounded-lg bg-surface" role="status" aria-label="Loading comparison" />;
 
   return (
-    <div className="panel overflow-x-auto" tabIndex={0} role="region" aria-label="Product comparison">
+    <div className="panel overflow-x-auto" role="region" aria-label="Product comparison">
       <table className="w-full min-w-[40rem] table-fixed text-left text-sm">
         <thead>
           <tr>
