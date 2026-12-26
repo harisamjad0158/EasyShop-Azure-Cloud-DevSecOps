@@ -4,6 +4,8 @@ metadata:
   name: mongodb-service
   namespace: easyshop
 spec:
+  clusterIP: None # gives mongodb-0 its own address, which the replica set needs
+  publishNotReadyAddresses: true
   ports:
     - port: 27017
       targetPort: 27017

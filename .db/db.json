@@ -9765,30 +9765,5 @@
       "unit_of_measure": "pc(s)"
     }
   ],
-  "users": [
-    {
-      "email": "kayeskhanakash@gmail.com",
-      "password": "$2a$10$RTpOLe0wn/jE/CButLuOTeSOXpU/exvZr2MAjOKPq1eCqUQ9kK5nW",
-      "name": "akash khan",
-      "id": 1
-    },
-    {
-      "email": "rima@gmail.com",
-      "password": "$2a$10$f1hoVFR8.YY0PSMMNwurGOTQ6fZu/50jDr2zDxdu8T7zfVsfTzCra",
-      "name": "akash khan",
-      "id": 2
-    },
-    {
-      "email": "demo@gmail.com",
-      "password": "$2a$10$fOf3JL81h0c7Wz8ehy1T4OAdFx3SE3cicOmHFOI20cE4cFXoDKCzi",
-      "name": "demo",
-      "id": 3
-    },
-    {
-      "email": "sahil@tws.com",
-      "password": "$2a$10$qE9DUkoIvN/KR6syPO7m7OJkVdMlVpUzXrIVLkY77DaSzST0KRc6O",
-      "name": "sahil",
-      "id": 4
-    }
-  ]
+  "users": []
 }

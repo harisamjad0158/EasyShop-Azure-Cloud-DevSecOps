@@ -1,95 +1,24 @@
-import type { Config } from "tailwindcss";
+import type { Config } from 'tailwindcss';
 
-const config = {
-  darkMode: ["class"],
-  content: [
-    "./pages/**/*.{ts,tsx}",
-    "./components/**/*.{ts,tsx}",
-    "./app/**/*.{ts,tsx}",
-    "./src/**/*.{ts,tsx}",
-  ],
-  prefix: "",
+const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
+export default {
+  darkMode: ['class'],
+  content: ['./src/**/*.{ts,tsx}'],
   theme: {
-    container: {
-      center: true,
-      // padding: "2rem",
-      padding: {
-        DEFAULT: "1.5rem",
-      },
-      screens: {
-        "2xl": "1400px",
-      },
-    },
     extend: {
-      padding: {
-        default: "1.5rem",
-      },
-      keyframes: {
-        "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
-        },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
-        },
-        heartbeat: {
-          '0%': { transform: 'scale(1)' },
-          '14%': { transform: 'scale(1.3)' },
-          '28%': { transform: 'scale(1)' },
-          '42%': { transform: 'scale(1.3)' },
-          '70%': { transform: 'scale(1)' },
-          '100%': { transform: 'scale(1)' },
-        }
-      },
-      animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
-        heartbeat: 'heartbeat 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite',
-      },
       colors: {
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
-        },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
-        },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
-        },
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
-        },
+        page: token('page'), surface: token('surface'), card: token('card'), line: token('line'),
+        ink: token('ink'), muted: token('muted'), accent: token('accent'), 'accent-text': token('accent-text'),
+        bar: token('bar'), danger: token('danger'), success: token('success'),
       },
-      borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+      fontFamily: { sans: ['"Outfit Variable"', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+      boxShadow: { card: '0 8px 28px -12px rgb(17 24 39 / 0.28)' },
+      keyframes: {
+        'slide-in': { from: { transform: 'translateX(100%)' }, to: { transform: 'none' } },
+        'fade-up': { from: { opacity: '0', transform: 'translateY(10px)' }, to: { opacity: '1', transform: 'none' } },
       },
+      animation: { 'slide-in': 'slide-in .25s ease-out', 'fade-up': 'fade-up .35s ease-out both' },
     },
   },
-  plugins: [require("tailwindcss-animate")],
 } satisfies Config;
-
-export default config;

@@ -1,141 +1,34 @@
-export type GroceryProduct = {
-  _id: string;
+/** Product as the storefront uses it (plain JSON, safe to pass to the browser). */
+export type Product = {
+  id: string;
   title: string;
   description: string;
   price: number;
+  /** Only set when the original catalogue lists a higher previous price. */
   oldPrice?: number;
   categories: string[];
-  image: string[];
-  unit_of_measure: string;
-  shop_category: string;
-};
-
-export type GadgetProduct = {
-  _id: string;
-  title: string;
-  description: string;
-  price: number;
-  oldPrice?: number;
-  categories: string[];
-  image: string[];
+  images: string[];
   rating: number;
-  amount: number;
-  shop_category: string;
-  unit_of_measure: string;
-};
-
-export type BakeryProduct = {
-  _id: string;
-  title: string;
-  description: string;
-  price: number;
-  oldPrice?: number;
-  categories: string[];
-  image: string[];
-  rating: number;
-  amount: number;
-  shop_category: string;
-  unit_of_measure: string;
-};
-
-export type ClothingProduct = {
-  _id: string;
-  title: string;
-  description: string;
-  price: number;
-  oldPrice?: number;
-  categories: string[];
-  image: string[];
-  rating: number;
-  amount: number;
-  shop_category: string;
-  unit_of_measure: string;
+  stock: number;
+  shop: string;
+  unit?: string;
   colors: string[];
   sizes: string[];
-};
-
-export type MakeupProduct = {
-  _id: string;
-  title: string;
-  description: string;
-  price: number;
-  oldPrice?: number;
-  categories: string[];
-  image: string[];
-  rating: number;
-  amount: number;
-  shop_category: string;
-  unit_of_measure: string;
-  colors: string[];
-};
-
-export type BagsProduct = {
-  _id: string;
-  title: string;
-  description: string;
-  price: number;
-  oldPrice?: number;
-  categories: string[];
-  image: string[];
-  rating: number;
-  amount: number;
-  shop_category: string;
-  unit_of_measure: string;
-  colors: string[];
-};
-
-export type BooksProduct = {
-  _id: string;
-  title: string;
-  description: string;
-  price: number;
-  oldPrice?: number;
   authors: string[];
-  categories: string[];
-  image: string[];
-  rating: number;
-  amount: number;
-  shop_category: string;
-  unit_of_measure: string;
 };
 
-export type MedicineProduct = {
-  _id: string;
+export type Totals = { subtotal: number; shipping: number; tax: number; total: number };
+
+export type CartLine = {
+  productId: string;
   title: string;
-  description: string;
+  image: string;
+  shop: string;
   price: number;
-  oldPrice?: number;
-  categories: string[];
-  image: string[];
-  rating: number;
-  amount: number;
-  shop_category: string;
-  unit_of_measure: string;
-  colors: string[];
+  stock: number;
+  quantity: number;
+  size?: string;
+  color?: string;
 };
 
-export type AllProduct =
-  | GroceryProduct
-  | GadgetProduct
-  | BakeryProduct
-  | ClothingProduct
-  | MakeupProduct
-  | BagsProduct
-  | BooksProduct
-  | MedicineProduct;
-
-export type SingleProductType = GroceryProduct &
-  GadgetProduct &
-  BakeryProduct &
-  ClothingProduct &
-  MakeupProduct &
-  BagsProduct &
-  BooksProduct &
-  MedicineProduct;
-
-export type ProductResponse = {
-  products: AllProduct[];
-  total: number;
-  skip: number;
-  limit: number;
-};
+export type SessionUser = { id: string; name: string; email: string; avatar?: string };

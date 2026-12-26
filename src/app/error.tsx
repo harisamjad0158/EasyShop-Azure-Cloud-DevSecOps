@@ -1,31 +1,11 @@
-"use client"; // Error components must be Client Components
+'use client';
 
-import { Button } from "@/components/ui/button";
-import { useEffect } from "react";
-import { BiError } from "react-icons/bi";
-
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
-  useEffect(() => {
-    // Log the error to an error reporting service
-    console.error(error);
-  }, [error]);
-
+export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
   return (
-    <div className="flex justify-center items-center flex-col gap-5 h-screen">
-      <p className="text-6xl text-primary">
-        <BiError />
-      </p>
-      <p className="text-3xl font-semibold">Something went wrong!</p>
-
-      <Button variant={"outline"} onClick={() => reset()}>
-        Try Again
-      </Button>
+    <div className="wrap flex flex-col items-center gap-4 py-24 text-center" role="alert">
+      <h1 className="text-3xl">The shop cannot load this page</h1>
+      <p className="max-w-md text-muted">The product database may be starting. Your cart is safe. Please try again in a moment.</p>
+      <button type="button" className="btn-accent" onClick={reset}>Try again</button>
     </div>
   );
 }

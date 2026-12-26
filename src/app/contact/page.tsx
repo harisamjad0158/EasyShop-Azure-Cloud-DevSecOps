@@ -1,89 +1,34 @@
-import ContactForm from "@/components/forms/ContactForm";
-import { Button } from "@/components/ui/button";
-import { Metadata } from "next";
-import { FaGithub, FaLinkedinIn, FaTwitter } from "react-icons/fa";
-import Link from "next/link";
+import type { Metadata } from 'next';
+import Link from 'next/link';
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description:
-    "EasyShop is the user-friendly Next.js eCommerce template perfect for launching your online store. With its clean design and customizable options, EasyShop makes selling online a breeze. Start building your dream store today and boost your online presence effortlessly!",
-};
+import Breadcrumbs from '@/components/ui/Breadcrumbs';
+import { DEMO_TAX_FEE, SHIPPING_FEE } from '@/lib/commerce/checkout-pricing';
+import { formatPrice } from '@/lib/utils';
 
-const ContactPage = () => {
+export const metadata: Metadata = { title: 'Help' };
+
+const QUESTIONS = [
+  { q: 'How can I pay?', a: 'In cash when the order arrives. PayPal appears at checkout when the shop owner has set it up.' },
+  { q: 'What does shipping cost?', a: `${formatPrice(SHIPPING_FEE)} per order, whatever its size. A flat demo tax of ${formatPrice(DEMO_TAX_FEE)} is added. Both are shown before you order.` },
+  { q: 'Can I cancel an order?', a: 'Yes. Open your orders and choose Cancel while the order is pending. The products go back into stock.' },
+  { q: 'Is my cart saved?', a: 'Without an account it is kept in this browser. When you sign in, it is added to the cart of your account.' },
+  { q: 'Will I really receive the products?', a: 'No. EasyShop is a demonstration shop, so orders are stored but nothing is shipped.' },
+];
+
+export default function HelpPage() {
   return (
-    <div className="max-w-[900px] mx-auto pt-10 pb-20 px-default">
-      <h1 className="text-center font-semibold text-3xl md:5xl">Contact</h1>
-      <div className="flex gap-7 mt-6 flex-col-reverse md:flex-row">
-        <div className="left w-full md:w-2/5">
-          <div>
-            <h4 className="font-semibold mb-1">Address</h4>
-            <p className="text-sm text-muted-foreground">
-              Bihar, India
-            </p>
-          </div>
-
-          <div className="mt-4">
-            <h4 className="font-semibold mb-1">Phone</h4>
-            <p className="text-sm text-muted-foreground">+91 9400344657</p>
-          </div>
-
-          <div className="mt-4">
-            <h4 className="font-semibold mb-1">Email Address</h4>
-            <p className="text-sm text-muted-foreground">iemafzalhassan@gmail.com</p>
-          </div>
-          <div className="mt-4">
-            <h3 className="font-semibold">Follow Me</h3>
-            <div className="flex flex-wrap gap-3 items-center mt-4">
-              <Button
-                variant="outline"
-                className="rounded-full h-10 w-10 hover:bg-primary hover:text-white p-0"
-                asChild
-              >
-                <a
-                  href="https://github.com/iemafzalhassan"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <FaGithub />
-                </a>
-              </Button>
-              <Button
-                variant="outline"
-                className="rounded-full h-10 w-10 hover:bg-primary hover:text-white p-0"
-                asChild
-              >
-                <a
-                  href="https://www.linkedin.com/in/iemafzalhassan"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <FaLinkedinIn />
-                </a>
-              </Button>
-              <Button
-                variant="outline"
-                className="rounded-full h-10 w-10 hover:bg-primary hover:text-white p-0"
-                asChild
-              >
-                <a
-                  href="https://twitter.com/iemafzalhassan"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <FaTwitter />
-                </a>
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        <div className="right w-full md:h-3/5">
-          <ContactForm />
-        </div>
+    <div className="wrap max-w-3xl">
+      <Breadcrumbs items={[{ label: 'Help' }]} />
+      <h1 className="mb-6 text-3xl">Help</h1>
+      <div className="space-y-3">
+        {QUESTIONS.map(({ q, a }) => (
+          <details key={q} className="panel group px-5 py-4" open={q === QUESTIONS[0].q}>
+            <summary className="font-semibold">{q}</summary>
+            <p className="mt-2 text-muted">{a}</p>
+          </details>
+        ))}
       </div>
+      <p className="mt-8 text-muted">Questions about an order? You find its number and status under <Link href="/profile/orders" className="link">your orders</Link>.</p>
     </div>
   );
-};
-
-export default ContactPage;
+}

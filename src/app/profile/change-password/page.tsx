@@ -1,15 +1,19 @@
-import React from "react";
-import ChangePassword from "./ChangePass";
-import { Metadata } from "next";
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = {
-  title: "Change Password",
-  description:
-    "EasyShop is the user-friendly Next.js eCommerce template perfect for launching your online store. With its clean design and customizable options, EasyShop makes selling online a breeze. Start building your dream store today and boost your online presence effortlessly!",
-};
+import { PasswordForm } from '@/components/account/ProfileForm';
+import { currentUser } from '@/lib/auth/current-user';
+import User from '@/lib/models/user';
 
-const ChangePassPage = () => {
-  return <ChangePassword />;
-};
+export const metadata = { title: 'Password' };
 
-export default ChangePassPage;
+export default async function Page() {
+  const user = await currentUser();
+  if (!user) redirect('/login?redirect=/profile/change-password');
+  const account = await User.findById(user.id).select('+password').lean<{ password?: string }>();
+  return (
+    <section className="panel space-y-5 p-6">
+      <h1 className="text-2xl">Password</h1>
+      <PasswordForm hasPassword={Boolean(account?.password)} />
+    </section>
+  );
+}

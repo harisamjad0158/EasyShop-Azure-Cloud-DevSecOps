@@ -1,28 +1,27 @@
-import ProductGrid from "@/components/ProductGrid";
-import SelectedFilters from "@/components/filters/SelectedFilters";
-import ProductLoader from "@/components/loader/ProductLoader";
-import { Suspense } from "react";
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 
-type ShopPageProps = {
-  searchParams: SearchParamsType;
-  params: {
-    shop: string;
-    category: string;
-  };
-};
+import Listing from '@/components/catalog/Listing';
+import Breadcrumbs from '@/components/ui/Breadcrumbs';
+import { readListQuery } from '@/lib/catalog';
+import { findShop, shopHref } from '@/lib/shops';
 
-const ShopPage = ({ params, searchParams }: ShopPageProps) => {
+type Props = { params: Promise<{ shop: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const shop = findShop((await params).shop);
+  return { title: shop?.label ?? 'Not found', description: shop?.blurb };
+}
+
+export default async function ShopPage({ params, searchParams }: Props) {
+  const shop = findShop((await params).shop);
+  if (!shop) notFound();
   return (
-    <section className="shop-page">
-      <SelectedFilters />
-      <Suspense
-        key={searchParams?.page + params.shop + searchParams?.q}
-        fallback={<ProductLoader />}
-      >
-        <ProductGrid searchParams={searchParams} params={params} />
-      </Suspense>
-    </section>
+    <div className="wrap">
+      <Breadcrumbs items={[{ label: 'Departments', href: '/shops' }, { label: shop.label }]} />
+      <h1 className="text-3xl">{shop.label}</h1>
+      <p className="mb-6 mt-1 text-muted">{shop.blurb}</p>
+      <Listing path={shopHref(shop.slug)} query={readListQuery(await searchParams, { shop: shop.slug })} />
+    </div>
   );
-};
-
-export default ShopPage;
+}

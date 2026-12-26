@@ -4,9 +4,14 @@ import bcrypt from 'bcryptjs';
 export interface IUser {
   name: string;
   email: string;
-  password: string;
+  /** Absent for accounts created with Google sign-in. */
+  password?: string;
+  /** Google OpenID Connect subject identifier (stable account id). */
+  googleSub?: string;
   role: 'user' | 'admin';
   avatar?: string;
+  /** Catalogue ids (originalId) of saved products. */
+  wishlist?: string[];
   addresses?: {
     street: string;
     city: string;
@@ -31,9 +36,21 @@ const userSchema = new mongoose.Schema<IUser>({
   },
   password: {
     type: String,
-    required: [true, 'Please provide a password'],
+    // Required unless the account signs in with Google only.
+    required: [
+      function (this: { googleSub?: string }) {
+        return !this.googleSub;
+      },
+      'Please provide a password',
+    ],
     minlength: 8,
     select: false, // Don't include password in queries by default
+  },
+  googleSub: {
+    type: String,
+    unique: true,
+    sparse: true,
+    select: false,
   },
   role: {
     type: String,
@@ -42,6 +59,11 @@ const userSchema = new mongoose.Schema<IUser>({
   },
   avatar: {
     type: String,
+  },
+  wishlist: {
+    type: [String],
+    default: undefined,
+    validate: (ids: string[]) => ids.length <= 100,
   },
   addresses: [{
     street: String,
@@ -55,20 +77,17 @@ const userSchema = new mongoose.Schema<IUser>({
 });
 
 // Hash password before saving
-userSchema.pre('save', async function(next) {
-  if (!this.isModified('password')) return next();
-  
-  try {
-    const salt = await bcrypt.genSalt(10);
-    this.password = await bcrypt.hash(this.password, salt);
-    next();
-  } catch (error: any) {
-    next(error);
-  }
+userSchema.pre('save', async function() {
+  if (!this.isModified('password') || !this.password) return;
+
+  const salt = await bcrypt.genSalt(10);
+  this.password = await bcrypt.hash(this.password, salt);
 });
 
 // Method to check if password matches
 userSchema.methods.matchPassword = async function(enteredPassword: string) {
+  // Google-only accounts have no password and can never match one.
+  if (!this.password) return false;
   return await bcrypt.compare(enteredPassword, this.password);
 };
 

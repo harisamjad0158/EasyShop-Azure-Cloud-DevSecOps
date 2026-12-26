@@ -1,0 +1,45 @@
+# Isolated test copy of the shop next to the real one:
+#   docker compose -f compose.yaml -f compose.test.yaml up -d
+# App http://127.0.0.1:3301 with its own database (easyshop_test) and a local
+# stand-in for Google and PayPal on http://127.0.0.1:3399. No real accounts, no real money.
+services:
+  migration-test:
+    extends: { file: compose.yaml, service: migration }
+    environment: { MONGODB_URI: "mongodb://mongodb:27017/easyshop_test?replicaSet=rs0" }
+
+  mock-providers:
+    image: easyshop-cloud:dev
+    command: [/mock/server.mjs]
+    environment: { PUBLIC_URL: "http://127.0.0.1:3399" }
+    volumes: ["./tests/support/mock-providers.mjs:/mock/server.mjs:ro"]
+    ports: ["127.0.0.1:3399:3399"]
+    healthcheck: { disable: true }
+    mem_limit: 128m
+    read_only: true
+    cap_drop: [ALL]
+    networks: [web]
+
+  app-test:
+    image: easyshop-cloud:dev
+    depends_on:
+      migration-test: { condition: service_completed_successfully }
+      mock-providers: { condition: service_started }
+    environment:
+      MONGODB_URI: "mongodb://mongodb:27017/easyshop_test?replicaSet=rs0"
+      APP_URL: http://127.0.0.1:3301
+      JWT_SECRET: ${TEST_JWT_SECRET:?set by scripts/setup-env.mjs}
+      MOCK_PROVIDERS_ENABLED: "true"
+      MOCK_PROVIDERS_INTERNAL_URL: http://mock-providers:3399
+      MOCK_PROVIDERS_PUBLIC_URL: http://127.0.0.1:3399
+      GOOGLE_CLIENT_ID: mock-client
+      GOOGLE_CLIENT_SECRET: mock-secret
+      PAYPAL_WEBHOOK_ID: MOCK-WEBHOOK
+      REGISTRATIONS_PER_WINDOW: "1000"
+    init: true
+    mem_limit: 768m
+    cpus: 2.0
+    ports: ["127.0.0.1:3301:3000"]
+    read_only: true
+    tmpfs: ["/tmp", "/app/.next/cache:uid=1001,gid=1001,size=128m"]
+    cap_drop: [ALL]
+    networks: [database, web]

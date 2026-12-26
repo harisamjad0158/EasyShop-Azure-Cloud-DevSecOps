@@ -1,88 +1,36 @@
-import { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
-import React from "react";
+import type { Metadata } from 'next';
+import Link from 'next/link';
 
-const shops = [
-  {
-    title: "Books Shop",
-    image: "/icons/books.png",
-    link: "/shops/books",
-  },
-  {
-    title: "Bakery Shop",
-    image: "/icons/bakery.png",
-    link: "/shops/bakery",
-  },
-  {
-    title: "Bags Shop",
-    image: "/icons/bag.png",
-    link: "/shops/bags",
-  },
-  {
-    title: "Clothing Shop",
-    image: "/icons/bakery.png",
-    link: "/shops/clothing",
-  },
-  {
-    title: "Furnitures Shop",
-    image: "/icons/furniture.png",
-    link: "/shops/furniture",
-  },
-  {
-    title: "Gadgets Shop",
-    image: "/icons/gadgets.png",
-    link: "/shops/gadgets",
-  },
-  {
-    title: "Grocery Shop",
-    image: "/icons/grocery.png",
-    link: "/shops/grocery",
-  },
-  {
-    title: "Makeup Shop",
-    image: "/icons/makeup.png",
-    link: "/shops/makeup",
-  },
-  {
-    title: "Medicine Shop",
-    image: "/icons/medicine.png",
-    link: "/shops/medicine",
-  },
-];
+import ProductImage from '@/components/product/ProductImage';
+import Breadcrumbs from '@/components/ui/Breadcrumbs';
+import { getMenu } from '@/lib/catalog';
+import { findShop, shopHref } from '@/lib/shops';
 
-export const metadata: Metadata = {
-  title: "All Shops",
-  description:
-    "EasyShop is the user-friendly Next.js eCommerce template perfect for launching your online store. With its clean design and customizable options, EasyShop makes selling online a breeze. Start building your dream store today and boost your online presence effortlessly!",
-};
+export const metadata: Metadata = { title: 'All departments' };
 
-const ShopsPage = () => {
+export default async function ShopsPage() {
+  const menu = await getMenu();
   return (
-    <div className="pb-20 pt-10">
-      <h1 className="mb-6 container text-2xl font-semibold">All Shops</h1>
-
-      <div className="grid gap-6 grid-cols-1 min-[400px]:grid-cols-2 md:grid-cols-3 container">
-        {shops.map((shop) => (
-          <Link
-            href={`${shop.link}`}
-            key={shop.title}
-            className="text-center flex flex-col items-center bg-secondary p-5 rounded-lg hover:scale-105 border hover:border-primary transition-all duration-200"
-          >
-            <Image
-              src={shop.image}
-              width={100}
-              height={100}
-              alt={shop.title}
-              className="rounded-full"
-            />
-
-            <h2 className="text-xl mt-3 font-semibold">{shop.title}</h2>
-          </Link>
-        ))}
-      </div>
+    <div className="wrap">
+      <Breadcrumbs items={[{ label: 'Departments' }]} />
+      <h1 className="mb-6 text-3xl">All departments</h1>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {menu.map((entry) => {
+          const shop = findShop(entry.slug)!;
+          return (
+            <li key={entry.slug}>
+              <Link href={shopHref(entry.slug)} className="panel group flex items-center gap-5 p-4 transition-shadow hover:shadow-card">
+                <span className="relative h-24 w-24 shrink-0 overflow-hidden rounded-md bg-white"><ProductImage src={shop.image} alt="" sizes="96px" className="p-2 transition-transform duration-300 group-hover:scale-105" /></span>
+                <span>
+                  <span className="block text-lg font-semibold">{shop.label}</span>
+                  <span className="block text-sm text-muted">{shop.blurb}</span>
+                  <span className="mt-1 block text-sm font-medium text-accent-text">{entry.total} products</span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
-};
-
-export default ShopsPage;
+}

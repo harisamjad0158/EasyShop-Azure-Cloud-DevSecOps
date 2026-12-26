@@ -1,125 +1,192 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
+
 import dbConnect from '@/lib/db';
 import Product from '@/lib/models/product';
 import { requireAuth } from '@/lib/auth/utils';
 
-// Get single product
+import {
+  productCreateSchema,
+  productUpdateSchema,
+} from '@/lib/validation/product';
+
+import {
+  apiError,
+  handleApiError,
+} from '@/lib/api/errors';
+
+type RouteContext = {
+  params: Promise<{ productId: string }>;
+};
+
+const productIdSchema = z.string()
+  .trim()
+  .min(1)
+  .max(200);
+
+const pathCreateSchema = productCreateSchema
+  .omit({ originalId: true })
+  .extend({
+    originalId: productIdSchema.optional(),
+  });
+
 export async function GET(
   request: NextRequest,
-  { params }: { params: { productId: string } }
+  context: RouteContext,
 ) {
   try {
-    await dbConnect();
-    
-    const product = await Product.findOne({ originalId: params.productId });
-    
-    if (!product) {
-      return NextResponse.json(
-        { error: 'Product not found' },
-        { status: 404 }
-      );
-    }
-    
-    return NextResponse.json(product);
-  } catch (error: any) {
-    console.error('Product error:', error);
-    return NextResponse.json(
-      { error: error.message || 'Internal Server Error' },
-      { status: 500 }
+    const id = productIdSchema.safeParse(
+      (await context.params).productId
     );
+
+    if (!id.success) {
+      return apiError('Invalid product identifier', 400);
+    }
+
+    await dbConnect();
+
+    const product = await Product.findOne({
+      originalId: id.data,
+    });
+
+    if (!product) {
+      return apiError('Product not found', 404);
+    }
+
+    return NextResponse.json(product);
+  } catch (error: unknown) {
+    return handleApiError(error);
   }
 }
 
-// Create single product
 export async function POST(
   request: NextRequest,
-  { params }: { params: { productId: string } }
+  context: RouteContext,
 ) {
   try {
-    await dbConnect();
-    
-    const body = await request.json();
-    
-    const product = await Product.create(body);
-    
-    return NextResponse.json(product);
-  } catch (error: any) {
-    console.error('Product error:', error);
-    return NextResponse.json(
-      { error: error.message || 'Internal Server Error' },
-      { status: 500 }
+    const auth = await requireAuth(request);
+
+    if (auth.role !== 'admin') {
+      return apiError('Forbidden', 403);
+    }
+
+    const id = productIdSchema.safeParse(
+      (await context.params).productId
     );
+
+    if (!id.success) {
+      return apiError('Invalid product identifier', 400);
+    }
+
+    const parsed = pathCreateSchema.safeParse(
+      await request.json()
+    );
+
+    if (!parsed.success) {
+      return apiError('Invalid product data', 400);
+    }
+
+    if (
+      parsed.data.originalId !== undefined &&
+      parsed.data.originalId !== id.data
+    ) {
+      return apiError('Product identifier mismatch', 400);
+    }
+
+    await dbConnect();
+
+    const product = await Product.create({
+      ...parsed.data,
+      originalId: id.data,
+    });
+
+    return NextResponse.json(product, {
+      status: 201,
+    });
+  } catch (error: unknown) {
+    return handleApiError(error);
   }
 }
 
-// Update product (admin only)
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { productId: string } }
+  context: RouteContext,
 ) {
   try {
     const auth = await requireAuth(request);
+
     if (auth.role !== 'admin') {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 403 }
-      );
+      return apiError('Forbidden', 403);
     }
-    
+
+    const id = productIdSchema.safeParse(
+      (await context.params).productId
+    );
+
+    if (!id.success) {
+      return apiError('Invalid product identifier', 400);
+    }
+
+    const parsed = productUpdateSchema.safeParse(
+      await request.json()
+    );
+
+    if (!parsed.success) {
+      return apiError('Invalid product update', 400);
+    }
+
     await dbConnect();
-    const body = await request.json();
-    
+
     const product = await Product.findOneAndUpdate(
-      { originalId: params.productId },
-      body,
-      { new: true, runValidators: true }
+      { originalId: id.data },
+      { $set: parsed.data },
+      {
+        new: true,
+        runValidators: true,
+      },
     );
-    
+
     if (!product) {
-      return NextResponse.json(
-        { error: 'Product not found' },
-        { status: 404 }
-      );
+      return apiError('Product not found', 404);
     }
-    
+
     return NextResponse.json(product);
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message || 'Internal Server Error' },
-      { status: error.message === 'Authentication required' ? 401 : 500 }
-    );
+  } catch (error: unknown) {
+    return handleApiError(error);
   }
 }
 
-// Delete product (admin only)
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { productId: string } }
+  context: RouteContext,
 ) {
   try {
     const auth = await requireAuth(request);
+
     if (auth.role !== 'admin') {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 403 }
-      );
+      return apiError('Forbidden', 403);
     }
-    
-    await dbConnect();
-    
-    const product = await Product.findOneAndDelete({ originalId: params.productId });
-    if (!product) {
-      return NextResponse.json(
-        { error: 'Product not found' },
-        { status: 404 }
-      );
-    }
-    
-    return NextResponse.json({ success: true });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message || 'Internal Server Error' },
-      { status: error.message === 'Authentication required' ? 401 : 500 }
+
+    const id = productIdSchema.safeParse(
+      (await context.params).productId
     );
+
+    if (!id.success) {
+      return apiError('Invalid product identifier', 400);
+    }
+
+    await dbConnect();
+
+    const product = await Product.findOneAndDelete({
+      originalId: id.data,
+    });
+
+    if (!product) {
+      return apiError('Product not found', 404);
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (error: unknown) {
+    return handleApiError(error);
   }
 }

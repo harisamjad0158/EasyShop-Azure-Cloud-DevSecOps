@@ -1,10 +1,12 @@
 import mongoose from 'mongoose';
-import { ICartItem } from './cart';
 
 export interface IOrderItem {
   product: string;
   quantity: number;
   price: number;
+  /** Chosen size and colour, so the right variant is shipped. */
+  size?: string;
+  color?: string;
 }
 
 export interface IOrder {
@@ -19,8 +21,21 @@ export interface IOrder {
     postalCode: string;
     country: string;
   };
+  contact?: { email: string; phone: string };
+  billingAddress?: IOrder['shippingAddress'];
+  subtotal?: number;
+  shipping?: number;
+  tax?: number;
+  inventoryDeducted?: boolean;
+  idempotencyKey?: string;
+  requestFingerprint?: string;
   paymentMethod: string;
   paymentStatus: string;
+  paypalOrderId?: string;
+  paypalCaptureId?: string;
+  paidAt?: Date;
+  /** Removed from the customer's own order list; the record is kept. */
+  hiddenByCustomer?: boolean;
 }
 
 const orderItemSchema = new mongoose.Schema<IOrderItem>({
@@ -30,14 +45,27 @@ const orderItemSchema = new mongoose.Schema<IOrderItem>({
     required: true
   },
   quantity: {
-    type: Number,
-    required: true,
-    min: 1
-  },
+      type: Number,
+      required: true,
+      min: 1,
+      max: 100,
+      validate: {
+        validator: Number.isSafeInteger,
+        message: 'Quantity must be an integer'
+      }
+    },
   price: {
-    type: Number,
-    required: true
-  }
+      type: Number,
+      required: true,
+      min: 0,
+      max: 1000000,
+      validate: {
+        validator: Number.isFinite,
+        message: 'Price must be finite'
+      }
+    },
+  size: { type: String, maxlength: 60 },
+  color: { type: String, maxlength: 60 }
 }, { _id: false });
 
 const orderSchema = new mongoose.Schema<IOrder>({
@@ -46,17 +74,68 @@ const orderSchema = new mongoose.Schema<IOrder>({
     required: true,
     ref: 'User'
   },
-  items: [orderItemSchema],
+  items: {
+      type: [orderItemSchema],
+      validate: {
+        validator: (items: IOrderItem[]) =>
+          items.length >= 1 &&
+          items.length <= 100 &&
+          new Set(items.map(item => item.product)).size
+            === items.length,
+        message: 'Invalid or duplicate order items'
+      }
+    },
   total: {
-    type: Number,
-    required: true
-  },
+      type: Number,
+      required: true,
+      min: 0,
+      validate: Number.isFinite
+    },
   shippingAddress: {
     fullName: { type: String, required: true },
     address: { type: String, required: true },
     city: { type: String, required: true },
     postalCode: { type: String, required: true },
     country: { type: String, required: true }
+  },
+  billingAddress: {
+    fullName: { type: String },
+    address: { type: String },
+    city: { type: String },
+    postalCode: { type: String },
+    country: { type: String }
+  },
+  contact: {
+    email: { type: String, maxlength: 254 },
+    phone: { type: String, maxlength: 30 }
+  },
+  subtotal: {
+    type: Number,
+    min: 0,
+    validate: Number.isFinite
+  },
+  shipping: {
+    type: Number,
+    min: 0,
+    validate: Number.isFinite
+  },
+  tax: {
+    type: Number,
+    min: 0,
+    validate: Number.isFinite
+  },
+  idempotencyKey: {
+    type: String,
+    maxlength: 36,
+  },
+  requestFingerprint: {
+    type: String,
+    minlength: 64,
+    maxlength: 64,
+  },
+  inventoryDeducted: {
+    type: Boolean,
+    default: false
   },
   paymentMethod: {
     type: String,
@@ -71,17 +150,48 @@ const orderSchema = new mongoose.Schema<IOrder>({
   paymentStatus: {
     type: String,
     required: true,
-    enum: ['pending', 'paid', 'failed'],
+    // review: PayPal reports a capture that does not match the order.
+    enum: ['pending', 'paid', 'failed', 'review'],
     default: 'pending'
+  },
+  // PayPal: set by the server only (create / capture), never from client input.
+  paypalOrderId: {
+    type: String,
+    maxlength: 36,
+    match: /^[A-Z0-9]+$/,
+  },
+  paypalCaptureId: {
+    type: String,
+    maxlength: 64,
+  },
+  paidAt: {
+    type: Date,
+  },
+  hiddenByCustomer: {
+    type: Boolean,
   }
 }, {
-  timestamps: true
+  timestamps: true,
+    optimisticConcurrency: true
 });
 
-// Delete existing model if it exists
-if (mongoose.models.Order) {
-  delete mongoose.models.Order;
-}
+orderSchema.index(
+  { user: 1, idempotencyKey: 1 },
+  {
+    unique: true,
+    name: 'unique_user_checkout_request',
+    partialFilterExpression: {
+      idempotencyKey: { $type: 'string' },
+    },
+  },
+);
 
-const Order = mongoose.model<IOrder>('Order', orderSchema);
+orderSchema.index(
+  { paypalOrderId: 1 },
+  { unique: true, sparse: true, name: 'unique_paypal_order' },
+);
+
+const Order: mongoose.Model<IOrder> =
+  (mongoose.models.Order as mongoose.Model<IOrder> | undefined) ??
+  mongoose.model<IOrder>('Order', orderSchema);
 export default Order;

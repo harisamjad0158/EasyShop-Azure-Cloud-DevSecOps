@@ -1,58 +1,41 @@
-import type { Metadata } from "next";
-import { Roboto } from "next/font/google";
-import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import AddedCart from "@/components/AddedCart";
-import StoreProvider from "@/app/StoreProvider";
-import { ThemeProvider } from "@/components/ThemeProvider";
-import MobileBottomMenu from "@/components/MobileBottomMenu";
-import { Toaster } from "@/components/ui/toaster";
-import ScrollToTopBtn from "@/components/ScrollToTopBtn";
-import { AuthProvider } from "@/components/providers/AuthProvider";
+import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["100", "300", "400", "500", "700", "900"],
-});
+import '@fontsource-variable/outfit';
+import './globals.css';
+
+import Footer from '@/components/layout/Footer';
+import Header, { BottomBar } from '@/components/layout/Header';
+import Overlays from '@/components/layout/Overlays';
+import Providers from '@/components/layout/Providers';
+import { currentUser } from '@/lib/auth/current-user';
+import { getMenu } from '@/lib/catalog';
 
 export const metadata: Metadata = {
-  title: "EasyShop - Your One-Stop Shopping Destination",
-  description: "Shop the latest trends in fashion, electronics, and more.",
+  title: { default: 'EasyShop: electronics, fashion, groceries and more', template: '%s | EasyShop' },
+  description: 'Shop electronics, clothing, groceries, furniture, books and more. Pay in cash on delivery.',
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
+    { media: '(prefers-color-scheme: dark)', color: '#111827' },
+  ],
+};
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [user, menu, head] = await Promise.all([currentUser(), getMenu().catch(() => []), headers()]);
   return (
-    <html lang="en">
-      <body className={roboto.className}>
-        <StoreProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <AuthProvider>
-              <div className="flex min-h-screen flex-col">
-                <header>
-                  <Navbar />
-                </header>
-                <main className="flex-1">
-                  {children}
-                </main>
-                <Footer />
-                <AddedCart />
-                <MobileBottomMenu />
-                <ScrollToTopBtn />
-                <Toaster />
-              </div>
-            </AuthProvider>
-          </ThemeProvider>
-        </StoreProvider>
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <Providers user={user} nonce={head.get('x-nonce') ?? undefined}>
+          <a href="#main" className="sr-only z-50 rounded bg-accent px-4 py-2 font-semibold text-[#1F2937] focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
+          <Header menu={menu} />
+          <main id="main" className="min-h-[60vh]">{children}</main>
+          <Footer />
+          <BottomBar />
+          <Overlays />
+        </Providers>
       </body>
     </html>
   );

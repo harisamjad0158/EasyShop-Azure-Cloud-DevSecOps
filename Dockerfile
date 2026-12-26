@@ -1,41 +1,31 @@
-# Stage 1: Development/Build Stage
-FROM node:18-alpine AS builder
+# syntax=docker/dockerfile:1
+ARG NODE_VERSION=24.24.0
 
-# Set working directory
+FROM node:${NODE_VERSION}-trixie-slim AS dependencies
 WORKDIR /app
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 
-# Install necessary build dependencies
-RUN apk add --no-cache python3 make g++
-
-# Copy package files
-COPY package*.json ./
-
-# Install dependencies
-RUN npm ci
-
-# Copy all project files
+FROM node:${NODE_VERSION}-trixie-slim AS builder
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production NODE_OPTIONS=--max-old-space-size=2048
+COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
-
-# Build the Next.js application
 RUN npm run build
 
-# Stage 2: Production Stage
-FROM node:18-alpine AS runner
-
-# Set working directory
+# Distroless: no shell, no package manager. The same image runs the web server
+# (default command) and the catalogue import (scripts/migrate-data.ts).
+FROM gcr.io/distroless/nodejs24-debian13@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe AS runtime
 WORKDIR /app
-
-# Copy necessary files from builder stage
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
-
-# Set environment variables
-ENV NODE_ENV=production
-ENV PORT=3000
-
-# Expose the port the app runs on
+COPY --from=builder /app/scripts/migrate-data.ts ./scripts/migrate-data.ts
+COPY --from=builder /app/.db/db.json ./.db/db.json
+# Files belong to root and are read-only for the app user (also runAsUser 1001 in Kubernetes).
+USER 1001:1001
 EXPOSE 3000
-
-# Command to run the application
-CMD ["node", "server.js"]
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=4 CMD ["/nodejs/bin/node", "-e", "fetch('http://127.0.0.1:3000/api/health?ready=1').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+ENTRYPOINT ["/nodejs/bin/node"]
+CMD ["server.js"]

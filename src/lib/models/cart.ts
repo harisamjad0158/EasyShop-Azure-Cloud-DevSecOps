@@ -1,9 +1,12 @@
+import { calculateTotal } from '@/lib/commerce/pricing';
 import mongoose from 'mongoose';
 
 export interface ICartItem {
   product: string;
   quantity: number;
   price: number;
+  size?: string;
+  color?: string;
 }
 
 export interface ICart {
@@ -19,14 +22,27 @@ const cartItemSchema = new mongoose.Schema<ICartItem>({
     required: true
   },
   quantity: {
-    type: Number,
-    required: true,
-    min: 1
-  },
+      type: Number,
+      required: true,
+      min: 1,
+      max: 100,
+      validate: {
+        validator: Number.isSafeInteger,
+        message: 'Quantity must be an integer'
+      }
+    },
   price: {
-    type: Number,
-    required: true
-  }
+      type: Number,
+      required: true,
+      min: 0,
+      max: 1000000,
+      validate: {
+        validator: Number.isFinite,
+        message: 'Price must be finite'
+      }
+    },
+  size: { type: String, maxlength: 60 },
+  color: { type: String, maxlength: 60 }
 }, { _id: false });
 
 const cartSchema = new mongoose.Schema<ICart>({
@@ -35,29 +51,46 @@ const cartSchema = new mongoose.Schema<ICart>({
     required: true,
     unique: true
   },
-  items: [cartItemSchema],
+  items: {
+      type: [cartItemSchema],
+      validate: {
+        validator: (items: ICartItem[]) =>
+          items.length <= 100 &&
+          new Set(items.map(item => item.product)).size
+            === items.length,
+        message: 'Invalid or duplicate cart items'
+      }
+    },
   total: {
-    type: Number,
-    required: true,
-    default: 0
-  }
+      type: Number,
+      required: true,
+      default: 0,
+      min: 0,
+      validate: Number.isFinite
+    }
 }, {
-  timestamps: true
+  timestamps: true,
+    optimisticConcurrency: true
 });
 
 // Calculate total before saving
-cartSchema.pre('save', async function(next) {
-  this.total = this.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  next();
+cartSchema.pre('validate', function() {
+  const validItems = this.items.every(item =>
+    Number.isSafeInteger(item.quantity) &&
+    item.quantity >= 1 &&
+    item.quantity <= 100 &&
+    Number.isFinite(item.price) &&
+    item.price >= 0 &&
+    item.price <= 1000000
+  );
+
+  if (validItems) {
+    this.total = calculateTotal(this.items);
+  }
 });
 
-// Delete existing model if it exists
-if (mongoose.models.Cart) {
-  delete mongoose.models.Cart;
-}
+const Cart: mongoose.Model<ICart> =
+  (mongoose.models.Cart as mongoose.Model<ICart> | undefined) ??
+  mongoose.model<ICart>('Cart', cartSchema);
 
-// Delete existing model collection
-mongoose.connection.collections['carts']?.drop();
-
-const Cart = mongoose.model<ICart>('Cart', cartSchema);
 export default Cart;

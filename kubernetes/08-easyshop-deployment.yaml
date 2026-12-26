@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: easyshop
-          image: trainwithshubham/easyshop-app:1
+          image: myregistry.azurecr.io/easyshop-cloud:1 # your Azure Container Registry
           imagePullPolicy: Always
           ports:
             - containerPort: 3000
@@ -24,22 +24,6 @@ spec:
                 name: easyshop-config
             - secretRef:
                 name: easyshop-secrets
-          env:
-            - name: NEXTAUTH_URL
-              valueFrom:
-                configMapKeyRef:
-                  name: easyshop-config
-                  key: NEXTAUTH_URL
-            - name: NEXTAUTH_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: easyshop-secrets
-                  key: NEXTAUTH_SECRET
-            - name: JWT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: easyshop-secrets
-                  key: JWT_SECRET
           resources:
             requests:
               memory: "256Mi"
@@ -48,20 +32,29 @@ spec:
               memory: "512Mi"
               cpu: "500m"
           startupProbe:
-            httpGet:
-              path: /
-              port: 3000
+            httpGet: { path: /api/health, port: 3000 }
             failureThreshold: 30
-            periodSeconds: 10
-          readinessProbe:
-            httpGet:
-              path: /
-              port: 3000
-            initialDelaySeconds: 20
+            periodSeconds: 5
+          readinessProbe: # also checks MongoDB
+            httpGet: { path: "/api/health?ready=1", port: 3000 }
             periodSeconds: 15
+            timeoutSeconds: 5
           livenessProbe:
-            httpGet:
-              path: /
-              port: 3000
-            initialDelaySeconds: 25
+            httpGet: { path: /api/health, port: 3000 }
             periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: cache, mountPath: /app/.next/cache }
+            - { name: tmp, mountPath: /tmp }
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile: { type: RuntimeDefault }
+      volumes:
+        - { name: cache, emptyDir: { sizeLimit: 256Mi } }
+        - { name: tmp, emptyDir: { sizeLimit: 64Mi } }

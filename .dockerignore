@@ -1,30 +1,30 @@
-# Dependencies
-node_modules
-npm-debug.log
-yarn-debug.log
-yarn-error.log
-
-# Next.js build output
-.next
-
-# Environment variables
-.env
-.env.local
-.env.development
-.env.test
-.env.production
-
-# Version control
 .git
-.gitignore
-
-# Docker
-Dockerfile
-docker-compose.yml
-.dockerignore
-
-# Development files
-README.md
+.github
+node_modules
+.next
+coverage
+playwright-report
+test-results
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.tfstate
+*.tfstate.*
+*.tfvars
+.terraform
+*.log
+*.tsbuildinfo
+tests
+docs
+reports
+infrastructure
+kubernetes
+terraform
+compose*.yaml
+Dockerfile*
+Jenkinsfile
 *.md
 .vscode
-.idea
+.claude

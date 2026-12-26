@@ -1,10 +1,15 @@
 import { NextRequest } from 'next/server';
 import { jwtVerify, SignJWT } from 'jose';
-import { cookies } from 'next/headers';
 
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'your-jwt-secret-key'
-);
+function getJwtSecret(): Uint8Array {
+  const secret = process.env.JWT_SECRET;
+
+  if (!secret || new TextEncoder().encode(secret).length < 32) {
+    throw new Error('JWT_SECRET must contain at least 32 bytes');
+  }
+
+  return new TextEncoder().encode(secret);
+}
 
 export interface JWTPayload {
   userId: string;
@@ -17,7 +22,7 @@ export const generateToken = async (payload: JWTPayload): Promise<string> => {
     const token = await new SignJWT(payload)
       .setProtectedHeader({ alg: 'HS256' })
       .setExpirationTime('30d')
-      .sign(JWT_SECRET);
+      .sign(getJwtSecret());
     
     return token;
   } catch (error) {
@@ -28,17 +33,22 @@ export const generateToken = async (payload: JWTPayload): Promise<string> => {
 
 export const verifyToken = async (token: string): Promise<JWTPayload | null> => {
   if (!token || token === 'undefined' || token === '[object Object]') {
-    console.log('Invalid token format:', token);
+    
     return null;
   }
 
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
-    console.log('Token verified successfully:', payload);
+    const { payload } = await jwtVerify(token, getJwtSecret(), { algorithms: ['HS256'], requiredClaims: ['exp'] });
+    
     
     // Verify the token has the required fields
-    if (!payload.userId || !payload.role) {
-      console.error('Token missing required fields:', payload);
+    if (
+        typeof payload.userId !== 'string' ||
+        !payload.userId ||
+        typeof payload.role !== 'string' ||
+        !['user', 'admin'].includes(payload.role)
+      ) {
+      
       return null;
     }
 
@@ -58,7 +68,7 @@ export const getTokenFromRequest = (request: NextRequest): string | null => {
     const authHeader = request.headers.get('authorization');
     if (authHeader?.startsWith('Bearer ')) {
       const token = authHeader.substring(7);
-      console.log('Found token in Authorization header');
+      
       if (token && token !== 'undefined' && token !== '[object Object]') {
         return token;
       }
@@ -67,13 +77,13 @@ export const getTokenFromRequest = (request: NextRequest): string | null => {
     // Try to get token from cookie
     const token = request.cookies.get('token')?.value;
     if (token) {
-      console.log('Found token in cookie');
+      
       if (token !== 'undefined' && token !== '[object Object]') {
         return token;
       }
     }
 
-    console.log('No valid token found in request');
+    
     return null;
   } catch (error) {
     console.error('Error getting token from request:', error);
