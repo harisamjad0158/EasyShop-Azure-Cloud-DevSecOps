@@ -1,127 +1,180 @@
-# 🛍️ EasyShop Azure Cloud - Modern E-commerce Platform
+# EasyShop — Azure Cloud DevSecOps
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.5.3-black?style=flat-square&logo=next.js)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.3-61dafb?style=flat-square&logo=react)](https://react.dev/)
-[![Node.js](https://img.shields.io/badge/Node.js-24-5fa04e?style=flat-square&logo=node.js)](https://nodejs.org/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-8.0-green?style=flat-square&logo=mongodb)](https://www.mongodb.com/)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/) [![Node.js](https://img.shields.io/badge/Node.js-24-green?logo=node.js)](https://nodejs.org/) [![MongoDB](https://img.shields.io/badge/MongoDB-8.0-green?logo=mongodb)](https://www.mongodb.com/) [![Azure](https://img.shields.io/badge/Azure-planned-0078D4)](https://azure.microsoft.com/) [![MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-EasyShop is a full-stack shop with 516 products in nine departments. This version has a new storefront, a transactional
-checkout and a container setup that is ready to move to Azure. It is based on
-[tws-e-commerce-app](https://github.com/LondheShubham153/tws-e-commerce-app) (MIT); its history and contributors are kept.
+EasyShop is a containerized online store and an Azure DevSecOps implementation project. The storefront retains the upstream catalogue of 516 products across nine departments, with responsive themes, customer accounts, shopping carts and transactional ordering. The local application is implemented; Azure delivery is the next engineering milestone.
 
-![Homepage in light mode](docs/images/home-light.png)
+![EasyShop storefront](docs/images/home-light.png)
 
-## ✨ Features
+**Contents:** [Architecture](#architecture) · [Status](#project-status) · [Run locally](#run-locally) · [Storefront](#storefront) · [Tests](#tests) · [Azure roadmap](#azure-roadmap) · [Security](#security) · [Troubleshooting](#troubleshooting) · [Cleanup](#cleanup)
 
-- 🎨 Light and dark mode on every page, from 360 px phones to wide screens
-- 🔍 Search with suggestions, filters for price, colour and stock, sorting and pages
-- 🛒 Cart drawer and cart page for guests and customers; a guest cart joins the account at sign-in
-- ❤️ Wishlist, product comparison, quick view and picture zoom
-- 💵 Cash on delivery with stock reservation and order history
-- 💳 PayPal Checkout and 🔐 Google sign-in, both switched on with your own credentials
-- 🐳 Small non-root container without a shell, health checks, and a repeatable catalogue import
+## Architecture
 
-| Dark mode | Departments |
+![EasyShop current runtime and planned Azure DevSecOps architecture](docs/images/architecture.svg)
+
+Solid connections represent the existing local configuration. Dotted connections require optional provider configuration. Orange dashed components describe the target cloud architecture, not deployed resources.
+
+1. The developer works from GitHub and runs the storefront using Docker Compose. The browser connects to the Next.js application on port 3300.
+2. MongoDB starts on a private container network. The initialization job configures the replica set and the migration job loads the original catalogue before the application starts.
+3. The application handles commerce and account operations. Google and PayPal are optional external integrations; real provider credentials are required.
+4. **Planned:** Terraform provisions Azure networking, identities, compute, registry and AKS; Ansible configures the Jenkins VM.
+5. **Planned:** Jenkins builds, tests and scans the image, then publishes an approved immutable digest to ACR. Git manifests carry the approved deployment revision to Argo CD.
+6. **Planned:** AKS runs the application and database with managed storage, Key Vault integration, monitoring and HTTPS ingress.
+
+## Project status
+
+| Area | Status |
 |---|---|
-| ![Dark homepage](docs/images/home-dark.png) | ![Department menu](docs/images/mega-menu.png) |
-| ![Product list](docs/images/product-listing.png) | ![Product page](docs/images/product-detail.png) |
-| ![Cart](docs/images/cart.png) | ![Checkout](docs/images/checkout.png) |
-| ![Cash on delivery confirmation](docs/images/cod-confirmation.png) | ![Order history](docs/images/order-history.png) |
-| ![Sign in](docs/images/sign-in.png) | ![Create account](docs/images/sign-up.png) |
-| ![PayPal at checkout, local mock](docs/images/paypal-mock-checkout.png) | ![Local PayPal stand-in](docs/images/paypal-mock-approval.png) |
+| Local Docker application | Implemented; repository reports successful tests |
+| Original catalogue | 516 products, nine departments (repository-reported) |
+| Email accounts, cart, COD | Implemented; local tests reported |
+| Google OAuth and PayPal | Integration present; real provider tests pending |
+| Kubernetes manifests | Present; Azure adaptation and deployment pending |
+| Terraform and Jenkinsfile | Upstream AWS configuration; Azure rewrite pending |
+| ACR, AKS, Key Vault, Argo CD | Planned for this repository |
+| Prometheus, Grafana, public HTTPS | Planned |
 
-<p><img src="docs/images/mobile-home.png" width="30%" alt="Homepage on a phone"> <img src="docs/images/mobile-listing.png" width="30%" alt="Product list on a phone"> <img src="docs/images/mobile-cart.png" width="30%" alt="Cart on a phone"></p>
+## Technology stack
 
-## 🚀 Start it
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS |
+| Runtime | Node.js 24 |
+| Data | MongoDB 8, replica set, Mongoose |
+| Local containers | Docker Desktop, Docker Compose |
+| Testing | Vitest, Playwright, integration tests, axe |
+| Optional providers | Google OAuth, PayPal |
+| Target infrastructure | Azure VM, VNet, NSG, ACR, AKS, Blob Storage, Key Vault, managed identities, managed disks |
+| Target automation | Terraform, Ansible, Jenkins, Argo CD |
+| Target security and monitoring | Gitleaks, SonarQube, Trivy, SBOM, Prometheus, Grafana, Azure Monitor |
 
-You need Docker Desktop and Node.js 24.
-
-```bash
-npm ci
-npm run setup               # creates .env.local with random secrets
-docker compose up -d --build --wait
-```
-
-Open **http://127.0.0.1:3300**. Stop it with `docker compose down`; the data stays in the volume.
-
-For development without Docker, set `MONGODB_URI` to a MongoDB replica set, load `.env.local` and run `npm run migrate` and `npm run dev`.
-
-Optional: [Google sign-in](docs/google-oauth.md) and [PayPal](docs/paypal.md).
-
-## 🏗️ Architecture
-
-```mermaid
-flowchart LR
-  B[Browser] -->|127.0.0.1:3300| A[app<br/>Next.js 16, Node 24]
-  A -->|internal network| M[(mongodb<br/>replica set rs0)]
-  I[mongodb-init] --> M
-  S[migration<br/>.db/db.json] --> M
-  A -.optional.-> G[Google]
-  A -.optional.-> P[PayPal]
-```
-
-`mongodb` → `mongodb-init` → `migration` → `app`: the shop starts only after the whole catalogue is imported and checked.
-MongoDB has no published port.
+## Repository layout
 
 ```text
-.db/db.json          original catalogue
-src/app              pages and API routes
-src/components       storefront components
-src/lib              commerce, payments, sign-in, security, state
-scripts              setup, catalogue import, live checks, screenshots
-tests                unit, integration, browser tests and local Google/PayPal stand-in
-kubernetes           manifests for AKS
-docs                 guides, pictures, original upstream guides
+.db/                 Original catalogue
+src/app/             Pages and API routes
+src/components/      Storefront UI
+src/lib/             Commerce, authentication, payment and state logic
+public/              Static assets
+scripts/             Setup, migration and verification
+tests/              Unit, integration and browser tests
+kubernetes/          Deployment manifests (adaptation pending)
+terraform/           Upstream infrastructure (Azure rewrite pending)
+docs/                Guides and screenshots
+  images/architecture.svg
+  images/architecture.dot
+compose.yaml         Local runtime
+compose.test.yaml    Isolated test environment
+Dockerfile           Application image
+Jenkinsfile          Upstream pipeline (Azure rewrite pending)
+.env.example         Environment template
 ```
 
-Rules the server enforces:
+## Run locally
 
-- Prices, totals and stock always come from the database, never from the browser.
-- An order and its stock change happen in one transaction. A repeated request returns the same order.
-- Cash on delivery is unpaid until the shop records the payment. PayPal is paid only after a verified capture.
+Prerequisites: Git, Node.js 24, npm and running Docker Desktop with Linux containers.
 
-Shipping ($10) and tax ($10) are the flat demo amounts of the original project, not real tax.
+```powershell
+Set-Location D:\
+git clone https://github.com/harisamjad0158/EasyShop-Azure-Cloud-DevSecOps.git
+Set-Location EasyShop-Azure-Cloud-DevSecOps
+npm ci
+npm run setup
+docker compose up -d --build --wait
+docker compose ps
+Start-Process 'http://127.0.0.1:3300'
+```
 
-## 🧪 Tests
+If the repository is already cloned, use its existing directory instead. Setup generates local secrets in `.env.local`; never commit that file. Keep MongoDB internal to the Compose network. Optional configuration: [Google sign-in](docs/google-oauth.md) and [PayPal](docs/paypal.md).
+
+## Storefront
+
+| Dark theme | Department navigation |
+|---|---|
+| ![Dark homepage](docs/images/home-dark.png) | ![Mega menu](docs/images/mega-menu.png) |
+| ![Catalogue](docs/images/product-listing.png) | ![Product details](docs/images/product-detail.png) |
+| ![Cart](docs/images/cart.png) | ![Checkout](docs/images/checkout.png) |
+| ![COD confirmation](docs/images/cod-confirmation.png) | ![Orders](docs/images/order-history.png) |
+| ![Sign in](docs/images/sign-in.png) | ![Registration](docs/images/sign-up.png) |
+| ![PayPal mock checkout](docs/images/paypal-mock-checkout.png) | ![Mock approval](docs/images/paypal-mock-approval.png) |
+
+<p><img src="docs/images/mobile-home.png" width="30%" alt="Mobile home"> <img src="docs/images/mobile-listing.png" width="30%" alt="Mobile catalogue"> <img src="docs/images/mobile-cart.png" width="30%" alt="Mobile cart"></p>
+
+Search, filtering, comparison, wishlist and image zoom support product discovery. Guest carts merge at login. Checkout uses server-authoritative totals and transactional stock changes. COD remains unpaid until collection; PayPal requires verified capture. Shipping and tax are fixed demo amounts ($10 each), not production tax calculations.
+
+## Tests
 
 ```bash
-npm run lint && npm run typecheck && npm test
-npm run test:live     # rebuilds, starts an isolated copy on port 3301, runs integration and browser tests
+npm run lint
+npm run typecheck
+npm test
+npm run test:live
 ```
 
-Results on 26 December 2026 (Windows 11, Docker Desktop, Chrome):
+The live suite uses an isolated stack on port 3301. It must not use real accounts or money.
+
+Historical results reported in the repository README on 26 December 2026 (not rerun for this documentation update):
 
 | Check | Result |
+|---|---:|
+| Unit | 928 passed |
+| Integration | 39 passed |
+| Browser and accessibility | 78 passed |
+| Total | 1,045 passed |
+| npm audit | 0 reported vulnerabilities |
+| Trivy HIGH/CRITICAL | 1 HIGH in base-image libc6; no fix reported at scan time |
+| Real Google / PayPal Sandbox | Not tested; credentials required |
+
+## Azure roadmap
+
+Do not apply the inherited AWS Terraform or Jenkins configuration as an Azure deployment. The following stages are proposed, subject to quota, cost and security review.
+
+| Stage | Deliverable |
 |---|---|
-| Unit tests | 928 passed |
-| Integration tests against the running containers | 39 passed |
-| Browser tests: cart, checkout, accounts, layout at six widths and WCAG A/AA rules (axe) in both themes | 78 passed |
-| `npm audit` | 0 vulnerabilities |
-| Trivy, high and critical | 1 high in the base image (`libc6`, no fix available) |
-| Login with real Google, payment in PayPal sandbox | not tested, credentials needed |
+| 1 | Azure Terraform backend, network and identities |
+| 2 | Azure VM and Ansible-managed Jenkins |
+| 3 | CI pipeline, code quality, image build, security scans and SBOM |
+| 4 | Approved ACR publication by digest |
+| 5 | AKS, Key Vault CSI, workload identity and managed storage |
+| 6 | MongoDB, application manifests and Argo CD |
+| 7 | Prometheus, Grafana, alerting and Azure Monitor |
+| 8 | Ingress, DNS, TLS and final acceptance |
 
-The isolated copy has its own database and never uses real accounts or money.
+### Target Jenkins pipeline
 
-## ☁️ Azure
+Cleanup → Checkout → Environment checks → Dependency installation → Unit tests and code quality → Build application and required migration images → Runtime checks → Trivy and SBOM → Publication approval → ACR digest verification → Approved Git manifest update → Argo CD reconciliation.
 
-All settings are environment variables, so the same image runs in Docker and AKS. Before you apply `kubernetes/`:
+Before deploying the Kubernetes manifests, replace the registry and hostname placeholders, configure secrets through Key Vault and replace local database storage with an appropriate Azure disk class. Validate all manifests and identity permissions before applying. Cloud deployment commands will be documented after the Azure configuration is implemented and verified.
 
-1. Push the image to Azure Container Registry and replace `myregistry.azurecr.io`.
-2. Replace `easyshop.example.com` in `04-configmap.yaml` and `10-ingress.yaml`.
-3. Create `easyshop-secrets` yourself or from Key Vault with Workload Identity; `05-secrets.yaml` is only a template.
-4. Use an Azure managed disk class instead of the local volume in `02-mongodb-pv.yaml`.
+## Security
 
-The manifests have not been deployed yet. `terraform/`, `Jenkinsfile` and the
-[upstream guide](docs/upstream/aws-eks-guide.md) still come from the AWS version and need an Azure version in the next stage.
+- Keep environment secrets outside Git and image layers; use managed identities and Key Vault in Azure.
+- Retain non-root application execution and private database networking.
+- Validate stock, prices and payment state on the server; prevent duplicate order creation.
+- Re-run dependency, secret and container scans before publication. Resolve or explicitly assess the historical HIGH finding before release.
+- Complete real OAuth and PayPal Sandbox checks before enabling these integrations publicly.
 
-## ⚠️ Known limits
+Known limitations: 13 grocery items lack original images; cart variants are limited to one size/colour per product; login throttling is per container; unpaid PayPal orders reserve stock until cancellation. Distributed rate limiting, reservation expiry, production tax/shipping, backup and recovery remain release-readiness work.
 
-- Thirteen grocery products have no picture in the original repository and show a placeholder.
-- The cart keeps one size and colour per product.
-- Limits for sign-in attempts are kept in memory for each container.
-- An unpaid PayPal order reserves its stock until it is cancelled.
+## Troubleshooting
 
-## 📄 Licence
+```powershell
+docker info
+docker compose ps -a
+docker compose logs --tail 100 app mongodb mongodb-init migration
+Get-NetTCPConnection -LocalPort 3300 -State Listen -ErrorAction SilentlyContinue
+```
 
-[MIT](LICENSE)
+If Docker is unavailable, start Docker Desktop. If the application does not start, inspect initialization and migration logs before restarting. Check port conflicts without stopping unrelated containers. Never share unredacted logs containing credentials.
+
+## Cleanup
+
+```bash
+docker compose down
+```
+
+This stops the local stack and preserves named volumes. Do not add `-v` unless you intend to delete its database. Azure resources may incur charges even when compute is stopped; review disks, registry, networking and storage before any approved cleanup. Do not destroy unrelated infrastructure.
+
+## Credits and license
+
+Based on [TWS E-Commerce App](https://github.com/LondheShubham153/tws-e-commerce-app). Original contributor history and MIT license are retained. See [LICENSE](LICENSE).
