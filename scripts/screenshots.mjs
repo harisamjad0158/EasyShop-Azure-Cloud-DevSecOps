@@ -42,7 +42,7 @@ const mobile = async () => {
 const buying = async () => {
   const { page, goto, shot, add } = await open();
   await goto('/contact');
-  await page.evaluate((email) => fetch('/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Alex Example', email, password: 'REMOVED' }) }), `alex-${randomUUID().slice(0, 4)}@example.com`);
+  await page.evaluate(([email, password]) => fetch('/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Alex Example', email, password }) }), [`alex-${randomUUID().slice(0, 4)}@example.com`, `Test-${randomUUID()}-A1!`]);
   const fill = async () => {
     for (const [label, value] of [['Phone', '+49 421 000000'], ['Street and house number', 'Example Street 1'], ['Postcode', '28195'], ['City', 'Bremen'], ['Country', 'Germany']]) await page.getByLabel(label).fill(value);
   };

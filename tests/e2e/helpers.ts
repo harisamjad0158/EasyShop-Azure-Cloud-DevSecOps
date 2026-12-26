@@ -21,7 +21,8 @@ export const test = base.extend<{ allowed: string[]; watch: void }>({
 });
 export { expect };
 
-export const PASSWORD = 'REMOVED';
+/** Fresh for every test worker; only ever used against the isolated test copy. */
+export const PASSWORD = `Test-${randomUUID()}-A1!`;
 export const newEmail = () => `e2e-${randomUUID().slice(0, 12)}@example.com`;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- answers differ per route

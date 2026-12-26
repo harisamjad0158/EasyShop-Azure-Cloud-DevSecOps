@@ -139,7 +139,7 @@ pipeline {
                                 --network none \
                                 --entrypoint /nodejs/bin/node \
                                 "$APP_IMAGE" \
-                                --check /app/scripts/migrate-data.ts
+                                -e "require('node:module').stripTypeScriptTypes(require('node:fs').readFileSync('/app/scripts/migrate-data.ts', 'utf8'))"
 
                             docker run --rm \
                                 --network none \
@@ -160,8 +160,16 @@ pipeline {
                 sh '''
                     set -eu
 
+                    # Rootless Docker maps container root to the unprivileged
+                    # Jenkins user; any other id cannot write the workspace.
+                    RUN_AS="$(id -u):$(id -g)"
+                    if docker info --format '{{.SecurityOptions}}' |
+                        grep -q name=rootless; then
+                        RUN_AS=0:0
+                    fi
+
                     docker run --rm \
-                        --user "$(id -u):$(id -g)" \
+                        --user "$RUN_AS" \
                         --cpus 3 \
                         --memory 6g \
                         --env HOME=/tmp \

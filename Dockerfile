@@ -13,9 +13,11 @@ COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
 
-# Distroless: no shell, no package manager. The same image runs the web server
+# Distroless: no shell, no package manager. Wolfi instead of Debian 13, whose glibc has
+# no fix for CVE-2026-146838. Node is the official binary. The same image runs the web server
 # (default command) and the catalogue import (scripts/migrate-data.ts).
-FROM gcr.io/distroless/nodejs24-debian13@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe AS runtime
+FROM cgr.dev/chainguard/glibc-dynamic@sha256:8d154854285799e1f29d173513103a977f92d5445dd67477cda6d81c63f6042d AS runtime
+COPY --from=dependencies /usr/local/bin/node /nodejs/bin/node
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=builder /app/.next/standalone ./
