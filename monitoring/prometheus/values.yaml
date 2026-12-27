@@ -30,7 +30,27 @@ prometheus:
           accessModes: [ReadWriteOnce]
           resources: { requests: { storage: 10Gi } }
 alertmanager:
+  config:
+    route:
+      receiver: "null"
+      group_by: [alertname]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 12h
+      routes:
+        - receiver: slack
+          matchers: ['severity =~ "warning|critical"']
+    receivers:
+      - name: "null"
+      - name: slack
+        slack_configs:
+          - api_url_file: /etc/alertmanager/secrets/alertmanager-slack/url
+            send_resolved: true
+            title: '{{ if eq .Status "firing" }}Problem{{ else }}Solved{{ end }}: {{ .CommonLabels.alertname }}'
+            text: '{{ range .Alerts }}{{ or .Annotations.summary .Annotations.description }}{{ "\n" }}{{ end }}'
   alertmanagerSpec:
+    # Created by scripts/gcp/set-slack-webhook.sh. Alertmanager does not start without it.
+    secrets: [alertmanager-slack]
     resources: { requests: { cpu: 20m, memory: 48Mi }, limits: { memory: 128Mi } }
 grafana:
   fullnameOverride: grafana

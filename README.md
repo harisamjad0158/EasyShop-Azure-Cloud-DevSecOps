@@ -97,7 +97,7 @@ Nothing has a public IP address. The addresses work while `platform.sh open` is 
 | EasyShop on Google Cloud | http://127.0.0.1:3400 | your shop account | GKE, `svc/app` port 3000 |
 | Jenkins | http://127.0.0.1:8080 | `admin`, `~/jenkins-password` | Jenkins VM |
 | SonarQube | http://127.0.0.1:9000 | `admin`, `~/sonarqube-password` | Jenkins VM |
-| Argo CD | https://127.0.0.1:8443 | `admin`, `~/argocd-password` | GKE, `svc/argocd-server` |
+| Argo CD | https://127.0.0.1:8443, in Cloud Shell port 8081 | `admin`, `~/argocd-password` | GKE, `svc/argocd-server` |
 | Grafana | http://127.0.0.1:3000 | none to read; `admin`, `~/grafana-password` to edit | GKE, `svc/grafana` |
 | Prometheus | http://127.0.0.1:9090 | none | GKE, `svc/prom-prometheus` |
 | Alertmanager | http://127.0.0.1:9093 | none | GKE, `svc/prom-alertmanager` |
@@ -142,7 +142,9 @@ The **EasyShop** dashboard is Grafana's start page. It is a file in Git:
 | MongoDBDown | the exporter cannot reach MongoDB for two minutes |
 | ArgoCDOutOfSync | the cluster differs from Git for 15 minutes |
 
-Alerts appear in Grafana and Alertmanager. No e-mail or chat receiver is configured. The shop has no request metrics of
+Alerts with severity warning or critical go to Slack, and again when they are solved. All alerts appear in Grafana and
+Alertmanager. To connect a Slack channel, create an incoming webhook for it and run `bash scripts/gcp/set-slack-webhook.sh`.
+The address is stored only in the cluster. The shop has no request metrics of
 its own, so response times come from a check inside the cluster every 30 seconds.
 
 ## Repository layout

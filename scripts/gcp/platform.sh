@@ -32,6 +32,8 @@ open)
   }
   forward easyshop-gcp app 3400:3000 &
   forward argocd argocd-server 8443:443 https &
+  # Cloud Shell's web preview needs plain HTTP, and Argo CD speaks only HTTPS.
+  keep python3 "$(dirname "$0")/argocd-preview.py" &
   forward monitoring grafana 3000:80 &
   forward monitoring prom-prometheus 9090:9090 &
   forward monitoring prom-alertmanager 9093:9093 &
@@ -41,7 +43,7 @@ open)
 EasyShop      http://127.0.0.1:3400
 Jenkins       http://127.0.0.1:8080    user admin
 SonarQube     http://127.0.0.1:9000    user admin
-Argo CD       https://127.0.0.1:8443   user admin
+Argo CD       https://127.0.0.1:8443   user admin; in Cloud Shell use port 8081
 Grafana       http://127.0.0.1:3000    readable without login
 Prometheus    http://127.0.0.1:9090
 Alertmanager  http://127.0.0.1:9093

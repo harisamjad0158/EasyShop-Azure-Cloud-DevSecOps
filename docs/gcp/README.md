@@ -66,6 +66,7 @@ You need Cloud Shell, or `gcloud`, `kubectl`, `helm` and Terraform 1.8 or newer,
    ```bash
    bash scripts/gcp/create-monitoring-secrets.sh
    kubectl apply -f deploy/gitops/gcp/monitoring.yaml
+   bash scripts/gcp/set-slack-webhook.sh   # Alertmanager does not start without it; it also installs Prometheus
    bash scripts/gcp/platform.sh sync
    kubectl -n monitoring rollout restart deployment/prom-operator   # first time only: it must see its new types
    ```
