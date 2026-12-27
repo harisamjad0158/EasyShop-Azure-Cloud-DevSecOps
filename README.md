@@ -21,7 +21,7 @@ GitOps deployment to Kubernetes, monitoring and backups. It runs on your own com
 2. Jenkins, on a private VM, takes the branch and builds the images.
 3. The tests, the SonarQube quality gate, the secret scan and the image scan must pass before anything is published.
 4. After the first approval, Jenkins pushes the images to Artifact Registry. After the second, it asks Argo CD to deploy.
-5. The green line is the deployment request. It carries the exact digest of the approved image.
+5. The deployment request carries the exact digest of the approved image.
 6. Argo CD reads the manifests from Git, applies them and shows every difference between Git and the cluster.
 7. The cluster pulls the images by digest, so the tested image is the one that runs.
 8. Passwords and keys come from Secret Manager as files. They are never in Git or in an image.

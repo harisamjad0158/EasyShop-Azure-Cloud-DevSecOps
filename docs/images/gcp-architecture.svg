@@ -49,14 +49,14 @@
 <path class="f g" d="M230 305H258V124H1207V183"/>
 <path class="f" d="M910 245H930V375H998"/><path class="f" d="M910 365H920V450H978"/>
 <path class="f" d="M1207 420V488"/>
-<path class="f m" d="M1100 685V612"/><path class="f m" d="M980 665H520V612"/>
+<path class="f m" d="M1188 685V612"/><path class="f m" d="M980 665H520V612"/>
 <path class="f" d="M1000 537H912"/>
 <path class="f u" d="M230 760H308"/><path class="f u" d="M910 760H958"/><path class="f u" d="M400 725V612"/>
 <path class="f" stroke-dasharray="6 5" d="M230 515H268"/>
 <g class="n">
 <circle cx="130" cy="243" r="12"/><text x="130" y="248">1</text>
 <circle cx="250" cy="260" r="12"/><text x="250" y="265">2</text>
-<circle cx="465" cy="476" r="12"/><text x="465" y="481">3</text>
+<circle cx="490" cy="477" r="12"/><text x="490" y="482">3</text>
 <circle cx="665" cy="420" r="12"/><text x="665" y="425">4</text>
 <circle cx="800" cy="285" r="12"/><text x="800" y="290">5</text>
 <circle cx="800" cy="124" r="12"/><text x="800" y="129">6</text>
