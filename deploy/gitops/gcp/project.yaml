@@ -1,0 +1,12 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: easyshop
+  namespace: argocd
+spec:
+  sourceRepos: [https://github.com/harisamjad0158/EasyShop-Azure-Cloud-DevSecOps.git]
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: easyshop-gcp }
+  clusterResourceWhitelist:
+    - { group: "", kind: Namespace }
+    - { group: storage.k8s.io, kind: StorageClass }

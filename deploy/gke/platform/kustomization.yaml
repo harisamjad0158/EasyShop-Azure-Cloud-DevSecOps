@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: easyshop-gcp
+labels:
+  - pairs: { app.kubernetes.io/part-of: easyshop }
+resources: [namespace.yaml, network.yaml, access.yaml]
+# Fixed names, because the other Argo CD applications refer to them.
+generatorOptions:
+  disableNameSuffixHash: true
+configMapGenerator:
+  - { name: launcher, files: [launcher.mjs] }
+  - { name: mongodb-init, files: [mongodb-init.js] }

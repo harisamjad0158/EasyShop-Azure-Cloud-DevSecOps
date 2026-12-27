@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: easyshop-gcp
+labels:
+  - pairs: { app.kubernetes.io/part-of: easyshop }
+resources: [mongodb.yaml]
+images:
+  - name: mongodb
+    newName: europe-west1-docker.pkg.dev/easyshop-gcp-261227/easyshop/mongodb
+    digest: sha256:bf2b4486776a20446de35899b553c0e655b373312a979d6096a25d79db013cd1

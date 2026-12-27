@@ -1,0 +1,226 @@
+15c15
+<             name: 'PUBLISH_TO_ACR',
+---
+>             name: 'PUBLISH_IMAGE',
+17c17
+<             description: 'Publish verified images to Azure Container Registry'
+---
+>             description: 'Publish verified images to Artifact Registry'
+22,24c22,24
+<         ACR_NAME = 'acreasyshop1d6f00be6344'
+<         ACR_LOGIN = 'acreasyshop1d6f00be6344.azurecr.io'
+<         IMAGE_REPOSITORY = 'easyshop-cloud/app'
+---
+>         // Set GCP_PROJECT_ID and GCP_REGION as global Jenkins variables.
+>         REGISTRY_HOST = "${env.GCP_REGION}-docker.pkg.dev"
+>         IMAGE_REPOSITORY = "${env.GCP_PROJECT_ID}/easyshop/app"
+39c39,42
+<                 checkout scm
+---
+>                 checkout scmGit(
+>                     branches: [[name: 'main']],
+>                     userRemoteConfigs: [[url: 'https://github.com/harisamjad0158/EasyShop-Azure-Cloud-DevSecOps.git']]
+>                 )
+51c54
+<                         "${env.ACR_LOGIN}/${env.IMAGE_REPOSITORY}:${env.IMAGE_TAG}"
+---
+>                         "${env.REGISTRY_HOST}/${env.IMAGE_REPOSITORY}:${env.IMAGE_TAG}"
+69c72
+<                     az version
+---
+>                     gcloud version
+209a213,248
+>         stage('Run Integration Tests') {
+>             steps {
+>                 // A separate copy of the shop with its own database and local
+>                 // stand-ins for Google and PayPal. Removed again at the end.
+>                 sh '''
+>                     set -eu
+> 
+>                     docker tag "$APP_IMAGE" easyshop-cloud:dev
+>                     touch .env.local
+>                     export TEST_JWT_SECRET="$(openssl rand -hex 48)"
+>                     test_compose() {
+>                         docker compose -p easyshop-it \
+>                             -f compose.yaml -f compose.test.yaml "$@"
+>                     }
+>                     trap 'test_compose down --volumes' EXIT
+> 
+>                     test_compose up -d app-test
+>                     curl -fsS --retry 40 --retry-delay 2 --retry-all-errors -o /dev/null "http://127.0.0.1:3301/api/health?ready=1"
+> 
+>                     docker run --rm \
+>                         --network host \
+>                         --env INTEGRATION_BASE_URL=http://127.0.0.1:3301 \
+>                         --volume "$WORKSPACE:/app:ro" \
+>                         --workdir /app \
+>                         "$NODE_IMAGE" \
+>                         sh -c 'node --test --test-reporter=spec "tests/integration/*.mjs"' \
+>                         > reports/ci/integration-tests.txt 2>&1 || {
+>                             cat reports/ci/integration-tests.txt
+>                             exit 1
+>                         }
+> 
+>                     grep -E '(tests|pass|fail) [0-9]+$' reports/ci/integration-tests.txt
+>                 '''
+>             }
+>         }
+> 
+274c313
+<                 expression { params.PUBLISH_TO_ACR }
+---
+>                 expression { params.PUBLISH_IMAGE }
+279c318
+<                     message: 'Publish the verified image to Azure Container Registry?',
+---
+>                     message: 'Publish the verified image to Artifact Registry?',
+287c326
+<                 expression { params.PUBLISH_TO_ACR }
+---
+>                 expression { params.PUBLISH_IMAGE }
+300c339
+<                             export AZURE_CONFIG_DIR="$(mktemp -d)"
+---
+>                             # Short-lived token of the VM's service account. No key file.
+301a341
+>                             trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+303,320c343,345
+<                             trap 'rm -rf "$AZURE_CONFIG_DIR" "$DOCKER_CONFIG"' EXIT
+< 
+<                             az login \
+<                                 --identity \
+<                                 --client-id f5a772cd-aa7f-4238-a016-f74dfa61faa4 \
+<                                 --output none
+< 
+<                             TOKEN="$(az acr login \
+<                                 --name "$ACR_NAME" \
+<                                 --expose-token \
+<                                 --query accessToken \
+<                                 --output tsv)"
+< 
+<                             test -n "$TOKEN"
+< 
+<                             printf '%s' "$TOKEN" |
+<                                 docker login "$ACR_LOGIN" \
+<                                     --username 00000000-0000-0000-0000-000000000000 \
+---
+>                             gcloud auth print-access-token |
+>                                 docker login "https://$REGISTRY_HOST" \
+>                                     --username oauth2accesstoken \
+323,324d347
+<                             unset TOKEN
+< 
+327,331c350,352
+<                             DIGEST="$(az acr repository show \
+<                                 --name "$ACR_NAME" \
+<                                 --image "$IMAGE_REPOSITORY:$IMAGE_TAG" \
+<                                 --query digest \
+<                                 --output tsv)"
+---
+>                             DIGEST="$(gcloud artifacts docker images describe \
+>                                 "$APP_IMAGE" \
+>                                 --format 'value(image_summary.digest)')"
+339c360
+<                                 "$ACR_LOGIN" \
+---
+>                                 "$REGISTRY_HOST" \
+366c387
+<                 expression { params.PUBLISH_TO_ACR }
+---
+>                 expression { params.PUBLISH_IMAGE }
+380,381c401,492
+<                     echo "No live manifest changes or deployment performed."
+<                     echo "GitOps reconciliation requires a later approved stage."
+---
+>                     echo "Nothing is deployed before the next approval."
+>                 '''
+>             }
+>         }
+> 
+>         stage('GitOps Deployment Approval') {
+>             when {
+>                 expression { params.PUBLISH_IMAGE }
+>             }
+> 
+>             steps {
+>                 input(
+>                     message: 'Deploy the published image to GKE with Argo CD?',
+>                     ok: 'Approve deployment'
+>                 )
+>             }
+>         }
+> 
+>         stage('Argo CD Synchronization') {
+>             when {
+>                 expression { params.PUBLISH_IMAGE }
+>             }
+> 
+>             steps {
+>                 // Jenkins may only read the cluster and start a sync.
+>                 // Argo CD makes the changes.
+>                 sh '''
+>                     set -eu
+> 
+>                     export KUBECONFIG="$(mktemp)"
+>                     trap 'rm -f "$KUBECONFIG"' EXIT
+>                     gcloud container clusters get-credentials easyshop \
+>                         --project "$GCP_PROJECT_ID" \
+>                         --zone "$GCP_REGION-b" \
+>                         --dns-endpoint
+> 
+>                     IMAGE="$(cat reports/ci/published-image.txt)"
+>                     state() {
+>                         kubectl -n argocd get application "$1" \
+>                             -o jsonpath="{.status.operationState.$2}"
+>                     }
+> 
+>                     for APP in easyshop-migration easyshop-app; do
+>                         BEFORE="$(state "$APP" startedAt)"
+>                         kubectl -n argocd patch application "$APP" --type merge --patch \
+>                             "{\\"spec\\":{\\"source\\":{\\"kustomize\\":{\\"images\\":[\\"app=$IMAGE\\"]}}},\\"operation\\":{\\"sync\\":{}}}"
+> 
+>                         for _ in $(seq 100); do
+>                             sleep 3
+>                             [ "$(state "$APP" startedAt)" != "$BEFORE" ] || continue
+>                             PHASE="$(state "$APP" phase)"
+>                             case "$PHASE" in
+>                                 Succeeded) break ;;
+>                                 Failed | Error) state "$APP" message; exit 1 ;;
+>                             esac
+>                         done
+>                         echo "$APP: $PHASE"
+>                         [ "$PHASE" = Succeeded ]
+>                     done
+>                 '''
+>             }
+>         }
+> 
+>         stage('Post-Deployment Verification') {
+>             when {
+>                 expression { params.PUBLISH_IMAGE }
+>             }
+> 
+>             steps {
+>                 // A pod is ready only when the shop answers and reaches MongoDB.
+>                 sh '''
+>                     set -eu
+> 
+>                     export KUBECONFIG="$(mktemp)"
+>                     trap 'rm -f "$KUBECONFIG"' EXIT
+>                     gcloud container clusters get-credentials easyshop \
+>                         --project "$GCP_PROJECT_ID" \
+>                         --zone "$GCP_REGION-b" \
+>                         --dns-endpoint
+> 
+>                     kubectl -n easyshop-gcp rollout status deployment/app --timeout 5m
+>                     kubectl -n easyshop-gcp get pods \
+>                         -l app.kubernetes.io/name=app \
+>                         -o jsonpath='{range .items[*]}{.metadata.name} {.spec.containers[0].image}{"\\n"}{end}' |
+>                         tee reports/ci/deployed-pods.txt
+> 
+>                     grep -q . reports/ci/deployed-pods.txt
+>                     ! grep -vF "$(cat reports/ci/published-image.txt)" reports/ci/deployed-pods.txt
+> 
+>                     kubectl -n argocd get applications \
+>                         -o custom-columns=NAME:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status |
+>                         tee reports/ci/argocd-applications.txt

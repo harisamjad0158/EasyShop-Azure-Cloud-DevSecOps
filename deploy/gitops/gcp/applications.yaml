@@ -1,0 +1,53 @@
+# Synchronise by hand in this order. Start the replica set between database and migration (docs/gcp/README.md).
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: easyshop-platform
+  namespace: argocd
+spec:
+  project: easyshop
+  source:
+    repoURL: https://github.com/harisamjad0158/EasyShop-Azure-Cloud-DevSecOps.git
+    targetRevision: feature/gcp-deployment
+    path: deploy/gke/platform
+  destination: { server: https://kubernetes.default.svc, namespace: easyshop-gcp }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: easyshop-database
+  namespace: argocd
+spec:
+  project: easyshop
+  source:
+    repoURL: https://github.com/harisamjad0158/EasyShop-Azure-Cloud-DevSecOps.git
+    targetRevision: feature/gcp-deployment
+    path: deploy/gke/database
+  destination: { server: https://kubernetes.default.svc, namespace: easyshop-gcp }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: easyshop-migration
+  namespace: argocd
+spec:
+  project: easyshop
+  source:
+    repoURL: https://github.com/harisamjad0158/EasyShop-Azure-Cloud-DevSecOps.git
+    targetRevision: feature/gcp-deployment
+    path: deploy/gke/migration
+  destination: { server: https://kubernetes.default.svc, namespace: easyshop-gcp }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: easyshop-app
+  namespace: argocd
+spec:
+  project: easyshop
+  source:
+    repoURL: https://github.com/harisamjad0158/EasyShop-Azure-Cloud-DevSecOps.git
+    targetRevision: feature/gcp-deployment
+    path: deploy/gke/app
+  destination: { server: https://kubernetes.default.svc, namespace: easyshop-gcp }
