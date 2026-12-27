@@ -415,7 +415,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "count(ALERTS{alertstate=\"firing\",alertname!~\"Watchdog|InfoInhibitor\"}) or vector(0)",
+     "expr": "count(ALERTS{alertstate=\"firing\",alertname!~\"Watchdog|InfoInhibitor|EasyShopRunning|EasyShopPaused\"}) or vector(0)",
      "legendFormat": "",
      "instant": true,
      "range": false

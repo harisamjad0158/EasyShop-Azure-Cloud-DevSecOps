@@ -61,3 +61,16 @@ resource "google_compute_firewall" "iap_ssh" {
     ports    = ["22"]
   }
 }
+
+# The operator's SSH tunnel leaves the Jenkins VM here and reaches the pages of the shop, Argo CD and the monitoring.
+resource "google_compute_firewall" "portals" {
+  name                    = "easyshop-portals"
+  network                 = google_compute_network.main.id
+  source_service_accounts = [google_service_account.jenkins.email]
+  target_service_accounts = [google_service_account.nodes.email]
+
+  allow {
+    protocol = "tcp"
+    ports    = ["3000", "8080", "9090", "9093"]
+  }
+}

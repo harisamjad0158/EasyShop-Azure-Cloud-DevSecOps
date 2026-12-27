@@ -35,11 +35,15 @@ alertmanager:
       receiver: "null"
       group_by: [alertname]
       group_wait: 30s
-      group_interval: 5m
+      group_interval: 1m
       repeat_interval: 12h
       routes:
         - receiver: slack
           matchers: ['severity =~ "warning|critical"']
+        - receiver: slack-status
+          matchers: ['severity = "status"']
+          group_wait: 5s
+          repeat_interval: 24h
     receivers:
       - name: "null"
       - name: slack
@@ -48,6 +52,14 @@ alertmanager:
             send_resolved: true
             title: '{{ if eq .Status "firing" }}Problem{{ else }}Solved{{ end }}: {{ .CommonLabels.alertname }}'
             text: '{{ range .Alerts }}{{ or .Annotations.summary .Annotations.description }}{{ "\n" }}{{ end }}'
+      # Good news: after a start, after a repair and once a day.
+      - name: slack-status
+        slack_configs:
+          - api_url_file: /etc/alertmanager/secrets/alertmanager-slack/url
+            send_resolved: false
+            color: good
+            title: '{{ .CommonAnnotations.title }}'
+            text: '{{ .CommonAnnotations.summary }}'
   alertmanagerSpec:
     # Created by scripts/gcp/set-slack-webhook.sh. Alertmanager does not start without it.
     secrets: [alertmanager-slack]

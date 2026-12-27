@@ -6,6 +6,11 @@ spec:
   groups:
     - name: easyshop
       rules:
+        - alert: EasyShopRunning
+          expr: min(probe_success{job="easyshop"}) == 1 and on() min(mongodb_up) == 1
+          for: 1m
+          labels: { severity: status }
+          annotations: { title: EasyShop is working, summary: The shop and its database answer }
         - alert: EasyShopDown
           expr: min(probe_success{job="easyshop"}) == 0
           for: 1m

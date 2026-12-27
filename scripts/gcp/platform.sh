@@ -16,31 +16,40 @@ open)
   login
   trap 'trap - EXIT INT TERM; kill 0' EXIT INT TERM
   keep() { while :; do "$@" >/dev/null 2>&1 || true; sleep 3; done; }
-  # kubectl port-forward can freeze when a browser drops connections. Restart it when the page stops answering.
-  forward() { # namespace service ports [scheme]
-    local url=${4:-http}://127.0.0.1:${3%%:*}/ pid misses
+  # One SSH connection through the Jenkins VM carries all portals. "kubectl port-forward" is not used, because it
+  # often stops in the middle of a large page. Pods get a new address when they restart, so compare every few seconds.
+  portals() {
+    local list port ns svc target ips changed pid='' args
+    declare -A now
+    list='3400 easyshop-gcp app 3000
+8443 argocd argocd-server 8080
+3000 monitoring grafana 3000
+9090 monitoring prom-prometheus 9090
+9093 monitoring prom-alertmanager 9093'
     while :; do
-      kubectl -n "$1" port-forward "svc/$2" "$3" >/dev/null 2>&1 &
-      pid=$! misses=0
+      changed='' args=()
+      while read -r port ns svc target; do
+        ips=$(kubectl -n "$ns" get endpoints "$svc" -o jsonpath='{.subsets[*].addresses[*].ip}' 2>/dev/null </dev/null || true)
+        if [ -n "$ips" ] && [[ " $ips " != *" ${now[$port]:-none} "* ]]; then
+          now[$port]=${ips%% *} changed=yes
+        fi
+        [ -z "${now[$port]:-}" ] || args+=(-L "127.0.0.1:$port:${now[$port]}:$target")
+      done <<<"$list"
+      if [ -n "$changed" ] || ! kill -0 "$pid" 2>/dev/null; then
+        [ -z "$pid" ] || { pkill -P "$pid"; kill "$pid"; wait "$pid"; } 2>/dev/null || true
+        gcloud --project "$project" compute ssh easyshop-jenkins --zone "$zone" --tunnel-through-iap --quiet -- \
+          -N -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -L 127.0.0.1:8080:127.0.0.1:8080 -L 127.0.0.1:9000:127.0.0.1:9000 \
+          "${args[@]}" >/dev/null 2>&1 &
+        pid=$!
+      fi
       sleep 5
-      while kill -0 "$pid" 2>/dev/null && [ "$misses" -lt 2 ]; do
-        if curl -skm 8 -o /dev/null "$url"; then misses=0; sleep 10; else misses=$((misses + 1)); sleep 1; fi
-      done
-      kill -9 "$pid" 2>/dev/null || true
-      wait "$pid" 2>/dev/null || true
     done
   }
-  forward easyshop-gcp app 3400:3000 &
-  forward argocd argocd-server 8443:443 https &
+  portals &
   # Cloud Shell's web preview needs plain HTTP, and Argo CD speaks only HTTPS.
   cert=$(mktemp)
-  kubectl -n argocd get secret argocd-secret -o jsonpath='{.data.tls\.crt}' | base64 -d > "$cert"
+  kubectl -n argocd get secret argocd-secret -o jsonpath='{.data.tls\\.crt}' | base64 -d > "$cert"
   keep python3 "$(dirname "$0")/argocd-preview.py" "$cert" &
-  forward monitoring grafana 3000:80 &
-  forward monitoring prom-prometheus 9090:9090 &
-  forward monitoring prom-alertmanager 9093:9093 &
-  keep gcloud --project "$project" compute ssh easyshop-jenkins --zone "$zone" --tunnel-through-iap --quiet -- \
-    -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 127.0.0.1:8080:127.0.0.1:8080 -L 127.0.0.1:9000:127.0.0.1:9000 &
   cat <<'T'
 EasyShop      http://127.0.0.1:3400
 Jenkins       http://127.0.0.1:8080    user admin
@@ -88,6 +97,10 @@ sync)
   done
   ;;
 pause)
+  login
+  # Tell Slack, because a paused platform cannot report anything.
+  echo '[{"labels":{"alertname":"EasyShopPaused","severity":"status"},"annotations":{"title":"EasyShop is paused","summary":"Switched off on purpose. Slack stays silent until it is resumed."}}]' |
+    kubectl create --raw /api/v1/namespaces/monitoring/services/prom-alertmanager:9093/proxy/api/v2/alerts -f - >/dev/null && sleep 20 || true
   gc container clusters resize easyshop --node-pool main --num-nodes 0 --zone "$zone" --quiet
   gc compute instances stop easyshop-jenkins --zone "$zone"
   ;;

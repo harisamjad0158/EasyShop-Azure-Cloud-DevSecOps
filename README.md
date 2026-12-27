@@ -140,12 +140,14 @@ The **EasyShop** dashboard is Grafana's start page. It is a file in Git:
 
 | Alert | Fires when |
 | --- | --- |
+| EasyShopRunning | good news: the shop and its database answer |
 | EasyShopDown | the shop or its database does not answer for one minute |
 | EasyShopSlow | a page needs more than two seconds for five minutes |
 | EasyShopErrors | more than 5 % of the requests end with a server error for five minutes |
 | MongoDBDown | the exporter cannot reach MongoDB for two minutes |
 | ArgoCDOutOfSync | the cluster differs from Git for 15 minutes |
 
+Slack says "EasyShop is working" after a start, after a repair and once a day, and "EasyShop is paused" before a pause.
 Alerts with severity warning or critical go to Slack, and again when they are solved. All alerts appear in Grafana and
 Alertmanager. The channel is #easyshop-alerts. To connect a Slack channel, create an incoming webhook for it and run `bash scripts/gcp/set-slack-webhook.sh`.
 The address is stored only in the cluster. The shop pods count their requests, errors and response times, and a check
