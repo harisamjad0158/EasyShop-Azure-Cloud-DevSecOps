@@ -18,3 +18,5 @@ metadata:
 roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: jenkins-sync }
 subjects:
   - { kind: User, apiGroup: rbac.authorization.k8s.io, name: easyshop-jenkins@easyshop-gcp-261227.iam.gserviceaccount.com }
+  # The VM's token has no e-mail scope, so GKE sees the service account by its unique id.
+  - { kind: User, apiGroup: rbac.authorization.k8s.io, name: "103155426574945264997" }
