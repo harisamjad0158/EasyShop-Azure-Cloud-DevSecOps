@@ -16,11 +16,25 @@ open)
   login
   trap 'trap - EXIT INT TERM; kill 0' EXIT INT TERM
   keep() { while :; do "$@" >/dev/null 2>&1 || true; sleep 3; done; }
-  keep kubectl -n easyshop-gcp port-forward svc/app 3400:3000 &
-  keep kubectl -n argocd port-forward svc/argocd-server 8443:443 &
-  keep kubectl -n monitoring port-forward svc/grafana 3000:80 &
-  keep kubectl -n monitoring port-forward svc/prom-prometheus 9090:9090 &
-  keep kubectl -n monitoring port-forward svc/prom-alertmanager 9093:9093 &
+  # kubectl port-forward can freeze when a browser drops connections. Restart it when the page stops answering.
+  forward() { # namespace service ports [scheme]
+    local url=${4:-http}://127.0.0.1:${3%%:*}/ pid misses
+    while :; do
+      kubectl -n "$1" port-forward "svc/$2" "$3" >/dev/null 2>&1 &
+      pid=$! misses=0
+      sleep 5
+      while kill -0 "$pid" 2>/dev/null && [ "$misses" -lt 2 ]; do
+        if curl -skm 8 -o /dev/null "$url"; then misses=0; sleep 10; else misses=$((misses + 1)); sleep 1; fi
+      done
+      kill -9 "$pid" 2>/dev/null || true
+      wait "$pid" 2>/dev/null || true
+    done
+  }
+  forward easyshop-gcp app 3400:3000 &
+  forward argocd argocd-server 8443:443 https &
+  forward monitoring grafana 3000:80 &
+  forward monitoring prom-prometheus 9090:9090 &
+  forward monitoring prom-alertmanager 9093:9093 &
   keep gcloud --project "$project" compute ssh easyshop-jenkins --zone "$zone" --tunnel-through-iap --quiet -- \
     -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 127.0.0.1:8080:127.0.0.1:8080 -L 127.0.0.1:9000:127.0.0.1:9000 &
   cat <<'T'
