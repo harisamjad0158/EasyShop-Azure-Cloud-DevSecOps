@@ -4,6 +4,7 @@
 #   bash scripts/gcp/platform.sh status      machines, pods, Argo CD applications and active alerts
 #   bash scripts/gcp/platform.sh passwords   saves the portal passwords in your home directory
 #   bash scripts/gcp/platform.sh sync [app]  brings Argo CD applications to the state in Git (default: monitoring)
+#   bash scripts/gcp/platform.sh address     allows sign-in and orders from this Cloud Shell's web preview
 #   bash scripts/gcp/platform.sh pause       stops both machines; all data stays
 #   bash scripts/gcp/platform.sh resume      starts them again
 set -euo pipefail
@@ -109,6 +110,17 @@ sync)
     [ "$phase" = Succeeded ] || { state "$app" message; echo; exit 1; }
   done
   ;;
+address)
+  [ -n "${WEB_HOST:-}" ] || { echo 'Only needed in Cloud Shell. On your own computer http://127.0.0.1:3400 already works.' >&2; exit 1; }
+  login
+  # The shop refuses orders and sign-ins that come from an address it does not know. This address is personal, so it is
+  # kept in the Argo CD application and not in Git.
+  kubectl -n argocd patch application easyshop-app --type merge -p "$(jq -n --arg url "https://3400-$WEB_HOST" '{spec:{source:{kustomize:{patches:[{
+    target:{kind:"Deployment",name:"app"},
+    patch:([{op:"replace",path:"/spec/template/spec/containers/0/env/0/value",value:$url}]|tojson)}]}}}}')" >/dev/null
+  bash "$0" sync easyshop-app
+  kubectl -n easyshop-gcp rollout status deployment/app --timeout=5m
+  ;;
 pause)
   login
   notify EasyShopPaused 'EasyShop is paused' 'Switched off on purpose. Slack stays silent until it is resumed.' && sleep 20 || echo 'Slack was not told.' >&2
@@ -122,5 +134,5 @@ resume)
   kubectl -n easyshop-gcp rollout status statefulset/mongodb --timeout=10m
   kubectl -n easyshop-gcp rollout status deployment/app --timeout=10m
   ;;
-*) sed -n '2,8p' "$0"; exit 1 ;;
+*) sed -n '2,9p' "$0"; exit 1 ;;
 esac

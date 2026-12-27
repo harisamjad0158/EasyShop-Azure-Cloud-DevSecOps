@@ -238,6 +238,7 @@ From Windows, `powershell -ExecutionPolicy Bypass -File scripts\gcp\platform.ps1
 | Problem | Solution |
 | --- | --- |
 | A portal does not open | Keep `platform.sh open` running. After `resume`, wait until `platform.sh status` shows all pods as Running |
+| Sign-in or an order fails with "Invalid request origin" | The shop does not know the address of your Cloud Shell. Run `bash scripts/gcp/platform.sh address` once |
 | "Couldn't connect to a server on port ..." in Cloud Shell | The tunnel is closed. Start `platform.sh open` again |
 | Argo CD shows OutOfSync | The cluster differs from Git. `bash scripts/gcp/platform.sh sync easyshop-app` restores the Git state |
 | Shop does not start with Docker | `docker compose logs --tail 100 mongodb-init migration app` |
