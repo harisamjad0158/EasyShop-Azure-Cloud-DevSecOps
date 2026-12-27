@@ -40,7 +40,7 @@ Fixed versions of the affected libraries exist, so update the charts when the pu
 | --- | --- | --- |
 | Internet | nothing | reach any machine or service |
 | Operator | open tunnels after Google login and IAM | |
-| Jenkins VM | push images, start the sync of shop and import | read secrets, change the database, delete pods |
+| Jenkins VM | open the pages of the shop, Argo CD and the monitoring for the operator's tunnel, push images, start the sync of shop and import | read secrets, change the database, delete pods |
 | Shop | read its two secrets, use the shop database | administer MongoDB |
 | MongoDB | read its own secrets | read the secrets of the shop |
 | Prometheus | read metrics on fixed ports | reach other ports |
@@ -50,6 +50,7 @@ without the right label gets no connection. Argo CD refuses a destination outsid
 
 ## Limits
 
+- Prometheus and Alertmanager have no login. Whoever controls the Jenkins VM can open them.
 - One person approves both pipeline steps. A team should split them.
 - The portal passwords are created at setup and do not expire. Change them in each portal.
 - Disks use Google's encryption keys, not your own.

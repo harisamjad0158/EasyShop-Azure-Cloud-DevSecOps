@@ -14,6 +14,7 @@ How the platform is built and maintained. For daily commands and addresses see t
 ## Design
 
 - One zonal GKE cluster with one `e2-standard-4` node, and one `e2-standard-4` VM for Jenkins and SonarQube, in `europe-west1-b`.
+- All portals use one SSH tunnel through the Jenkins VM. `kubectl port-forward` stopped in the middle of large pages.
 - No machine has a public address. Outgoing traffic uses Cloud NAT, SSH uses Identity-Aware Proxy, and the cluster API is
   reached through its DNS name with IAM.
 - Argo CD synchronizes only when it is told to, so nothing changes without a decision. It still reports every difference.

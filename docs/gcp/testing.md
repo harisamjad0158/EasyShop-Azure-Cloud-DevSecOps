@@ -35,7 +35,8 @@ needs a second node. In the fifth test Kubernetes restarted a busy pod after slo
 | Test | Result |
 | --- | --- |
 | Register, wrong password, sign in, cart, order, stock, cancel | 11 of 11 passed, test customer deleted |
-| Shop switched off | alert after about 80 seconds, "Problem" and "Solved" in Slack |
+| Shop switched off | "Problem" in Slack after about 90 seconds, Argo CD reports the difference. After the repair "Solved" and "EasyShop is working" |
+| Portals through the tunnel | 82 of 82 pages complete. Under constant use, short waits of one to two seconds, rarely longer. `kubectl port-forward`, used before, completed 1 of 25 shop pages |
 | Snapshot restored to a temporary disk | same documents as the live database |
 | MongoDB pod replaced | data kept |
 | Deployment rolled back by hand | shop answered, Argo CD reported the difference and returned to Git |

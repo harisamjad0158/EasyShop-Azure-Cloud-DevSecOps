@@ -16,6 +16,10 @@ open)
   login
   trap 'trap - EXIT INT TERM; kill 0' EXIT INT TERM
   keep() { while :; do "$@" >/dev/null 2>&1 || true; sleep 3; done; }
+  # Google's tunnel is slow without NumPy (https://cloud.google.com/iap/docs/using-tcp-forwarding).
+  python=$(gcloud info --format='value(basic.python_location)' 2>/dev/null)
+  "$python" -c 'import numpy' 2>/dev/null || "$python" -m pip install --user --break-system-packages -q numpy >/dev/null 2>&1 || true
+  export CLOUDSDK_PYTHON_SITEPACKAGES=1
   # One SSH connection through the Jenkins VM carries all portals. "kubectl port-forward" is not used, because it
   # often stops in the middle of a large page. Pods get a new address when they restart, so compare every few seconds.
   portals() {
