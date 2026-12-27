@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 940" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title id="t">EasyShop on Google Cloud</title>
+<desc id="d">A push to GitHub is checked by Jenkins on a private VM, published to Artifact Registry and deployed by Argo CD to a private GKE cluster with the shop, MongoDB and monitoring. All portals are reached through an authenticated tunnel.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+<style>
+.bg{fill:#101827}.zone{fill:#0b1220;stroke-width:1.5}.box{fill:#1e293b;stroke:#64748b;stroke-width:1.2}
+.h{fill:#f1f5f9;font-size:17px;font-weight:600}.s{fill:#cbd5e1;font-size:14px}.z{font-size:16px;font-weight:600}
+.f{fill:none;stroke:#38bdf8;stroke-width:2;marker-end:url(#a)}.g{stroke:#34d399}.m{stroke:#c4b5fd}.u{stroke:#fbbf24}
+.n circle{fill:#f1f5f9}.n text{fill:#101827;font-size:14px;font-weight:700;text-anchor:middle}.c text{text-anchor:middle}
+</style></defs>
+<rect class="bg" width="1500" height="940"/>
+<text x="30" y="44" class="h" font-size="24" style="font-size:24px">EasyShop on Google Cloud</text>
+<text x="30" y="68" class="s">Private by design: no machine and no service has a public address</text>
+<rect class="zone" x="270" y="86" width="1205" height="830" rx="10" stroke="#38bdf8"/>
+<text x="286" y="110" class="z" fill="#7dd3fc">Google Cloud, europe-west1</text>
+<rect class="zone" x="290" y="140" width="350" height="470" rx="8" stroke="#94a3b8"/>
+<text x="306" y="166" class="z" fill="#e2e8f0">Jenkins VM</text>
+<rect class="zone" x="960" y="140" width="495" height="760" rx="8" stroke="#94a3b8"/>
+<text x="976" y="166" class="z" fill="#e2e8f0">Private GKE cluster</text>
+<rect class="zone" x="980" y="290" width="455" height="320" rx="8" stroke="#34d399"/>
+<text x="996" y="316" class="z" fill="#6ee7b7">Namespace easyshop-gcp</text>
+<rect class="zone" x="980" y="640" width="455" height="244" rx="8" stroke="#c4b5fd"/>
+<text x="996" y="666" class="z" fill="#ddd6fe">Namespace monitoring</text>
+<g class="c">
+<rect class="box" x="30" y="130" width="200" height="70" rx="6"/><text class="h" x="130" y="160">Developer</text><text class="s" x="130" y="182">code and manifests</text>
+<rect class="box" x="30" y="290" width="200" height="70" rx="6"/><text class="h" x="130" y="320">GitHub</text><text class="s" x="130" y="342">single source of truth</text>
+<rect class="box" x="30" y="480" width="200" height="70" rx="6"/><text class="h" x="130" y="510">Terraform</text><text class="s" x="130" y="532">builds the platform</text>
+<rect class="box" x="30" y="725" width="200" height="70" rx="6"/><text class="h" x="130" y="755">You</text><text class="s" x="130" y="777">browser on 127.0.0.1</text>
+<rect class="box" x="310" y="185" width="310" height="70" rx="6"/><text class="h" x="465" y="215">Jenkins :8080</text><text class="s" x="465" y="237">builds, 928 unit and 39 live tests</text>
+<rect class="box" x="310" y="285" width="310" height="70" rx="6"/><text class="h" x="465" y="315">SonarQube :9000</text><text class="s" x="465" y="337">quality gate must pass</text>
+<rect class="box" x="310" y="385" width="310" height="70" rx="6"/><text class="h" x="465" y="415">Gitleaks, Trivy, SBOM</text><text class="s" x="465" y="437">no secrets, no HIGH or CRITICAL</text>
+<rect class="box" x="310" y="500" width="310" height="70" rx="6" style="stroke:#fbbf24"/><text class="h" x="465" y="530">Two approvals by a person</text><text class="s" x="465" y="552">publish, then deploy</text>
+<rect class="box" x="690" y="190" width="220" height="70" rx="6"/><text class="h" x="800" y="220">Artifact Registry</text><text class="s" x="800" y="242">images pinned by digest</text>
+<rect class="box" x="690" y="330" width="220" height="70" rx="6"/><text class="h" x="800" y="360">Secret Manager</text><text class="s" x="800" y="382">read by Workload Identity</text>
+<rect class="box" x="690" y="500" width="220" height="70" rx="6"/><text class="h" x="800" y="530">Disk snapshots</text><text class="s" x="800" y="552">backup and restore test</text>
+<rect class="box" x="310" y="725" width="600" height="70" rx="6"/><text class="h" x="610" y="755">Identity-Aware Proxy and GKE DNS endpoint</text><text class="s" x="610" y="777">Google login and IAM before every tunnel</text>
+<rect class="box" x="980" y="185" width="455" height="70" rx="6"/><text class="h" x="1207" y="215">Argo CD :8443</text><text class="s" x="1207" y="237">compares Git with the cluster and synchronizes</text>
+<rect class="box" x="1000" y="335" width="415" height="85" rx="6"/><text class="h" x="1207" y="372">EasyShop :3000, two pods</text><text class="s" x="1207" y="396">Next.js 16 on Node.js 24, non-root, read-only</text>
+<rect class="box" x="1000" y="490" width="415" height="95" rx="6"/><text class="h" x="1207" y="528">MongoDB :27017</text><text class="s" x="1207" y="552">replica set, 10 GB disk, 516 products</text>
+<rect class="box" x="1000" y="685" width="200" height="80" rx="6"/><text class="h" x="1100" y="720">Prometheus :9090</text><text class="s" x="1100" y="743">metrics for 7 days</text>
+<rect class="box" x="1215" y="685" width="200" height="80" rx="6"/><text class="h" x="1315" y="720">Grafana :3000</text><text class="s" x="1315" y="743">EasyShop dashboard</text>
+<rect class="box" x="1000" y="785" width="200" height="80" rx="6"/><text class="h" x="1100" y="820">Alertmanager :9093</text><text class="s" x="1100" y="843">shop, database, drift</text>
+<rect class="box" x="1215" y="785" width="200" height="80" rx="6"/><text class="h" x="1315" y="820">Exporters</text><text class="s" x="1315" y="843">HTTP check, MongoDB</text>
+</g>
+<path class="f" d="M130 200V288"/><path class="f" d="M230 335H250V220H308"/>
+<path class="f" d="M465 255V283"/><path class="f" d="M465 355V383"/><path class="f" d="M465 455V498"/>
+<path class="f" d="M620 520H665V225H688"/><path class="f g" d="M620 550H675V285H945V225H978"/>
+<path class="f g" d="M230 305H258V124H1207V183"/>
+<path class="f" d="M910 245H930V375H998"/><path class="f" d="M910 365H920V450H978"/>
+<path class="f" d="M1207 420V488"/>
+<path class="f m" d="M1100 685V612"/><path class="f m" d="M980 665H520V612"/>
+<path class="f" d="M1000 537H912"/>
+<path class="f u" d="M230 760H308"/><path class="f u" d="M910 760H958"/><path class="f u" d="M400 725V612"/>
+<path class="f" stroke-dasharray="6 5" d="M230 515H268"/>
+<g class="n">
+<circle cx="130" cy="243" r="12"/><text x="130" y="248">1</text>
+<circle cx="250" cy="260" r="12"/><text x="250" y="265">2</text>
+<circle cx="465" cy="476" r="12"/><text x="465" y="481">3</text>
+<circle cx="665" cy="420" r="12"/><text x="665" y="425">4</text>
+<circle cx="800" cy="285" r="12"/><text x="800" y="290">5</text>
+<circle cx="800" cy="124" r="12"/><text x="800" y="129">6</text>
+<circle cx="930" cy="320" r="12"/><text x="930" y="325">7</text>
+<circle cx="940" cy="450" r="12"/><text x="940" y="455">8</text>
+<circle cx="800" cy="665" r="12"/><text x="800" y="670">9</text>
+<circle cx="955" cy="537" r="12"/><text x="955" y="542">10</text>
+<circle cx="268" cy="760" r="12"/><text x="268" y="765">11</text>
+</g>
+</svg>

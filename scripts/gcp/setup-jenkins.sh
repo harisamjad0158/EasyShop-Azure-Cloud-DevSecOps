@@ -23,6 +23,8 @@ apt-get install -qy fontconfig openjdk-21-jre-headless git unzip jq nginx-light 
   google-cloud-cli-gke-gcloud-auth-plugin kubectl
 apt-get install -qy jenkins
 rm -f /usr/sbin/policy-rc.d
+# Google's image switches forwarding off, and then containers have no network.
+echo net.ipv4.ip_forward=1 > /etc/sysctl.d/99-docker.conf
 systemctl enable --now docker
 usermod -aG docker jenkins
 
