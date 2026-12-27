@@ -11,6 +11,15 @@ project=${PROJECT:-easyshop-gcp-261227} zone=${ZONE:-europe-west1-b}
 gc() { gcloud --project "$project" "$@"; }
 login() { gc container clusters get-credentials easyshop --zone "$zone" --dns-endpoint >/dev/null 2>&1; }
 
+# Sends a message to Slack through Alertmanager: notify <name> <title> <text>
+notify() {
+  local ip
+  ip=$(kubectl -n monitoring get endpoints prom-alertmanager -o jsonpath='{.subsets[0].addresses[0].ip}' 2>/dev/null)
+  printf '[{"labels":{"alertname":"%s","severity":"status"},"annotations":{"title":"%s","summary":"%s"}}]' "$1" "$2" "$3" |
+    gc compute ssh easyshop-jenkins --zone "$zone" --tunnel-through-iap --quiet --command \
+      "curl -fsS -m 10 -H 'content-type: application/json' --data-binary @- http://$ip:9093/api/v2/alerts" 2>/dev/null
+}
+
 case "${1:-}" in
 open)
   login
@@ -102,9 +111,7 @@ sync)
   ;;
 pause)
   login
-  # Tell Slack, because a paused platform cannot report anything.
-  echo '[{"labels":{"alertname":"EasyShopPaused","severity":"status"},"annotations":{"title":"EasyShop is paused","summary":"Switched off on purpose. Slack stays silent until it is resumed."}}]' |
-    kubectl create --raw /api/v1/namespaces/monitoring/services/prom-alertmanager:9093/proxy/api/v2/alerts -f - >/dev/null && sleep 20 || true
+  notify EasyShopPaused 'EasyShop is paused' 'Switched off on purpose. Slack stays silent until it is resumed.' && sleep 20 || echo 'Slack was not told.' >&2
   gc container clusters resize easyshop --node-pool main --num-nodes 0 --zone "$zone" --quiet
   gc compute instances stop easyshop-jenkins --zone "$zone"
   ;;
