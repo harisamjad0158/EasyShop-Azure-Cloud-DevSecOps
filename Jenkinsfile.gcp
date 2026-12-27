@@ -1,0 +1,512 @@
+pipeline {
+    agent any
+
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+        timestamps()
+        ansiColor('xterm')
+        timeout(time: 90, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '15'))
+    }
+
+    parameters {
+        booleanParam(
+            name: 'PUBLISH_IMAGE',
+            defaultValue: false,
+            description: 'Publish verified images to Artifact Registry'
+        )
+    }
+
+    environment {
+        // Set GCP_PROJECT_ID and GCP_REGION as global Jenkins variables.
+        REGISTRY_HOST = "${env.GCP_REGION}-docker.pkg.dev"
+        IMAGE_REPOSITORY = "${env.GCP_PROJECT_ID}/easyshop/app"
+        NODE_IMAGE = 'node:24.24.0-trixie-slim'
+        NEXT_TELEMETRY_DISABLED = '1'
+    }
+
+    stages {
+
+        stage('Cleanup Workspace') {
+            steps {
+                cleanWs()
+            }
+        }
+
+        stage('Clone Repository') {
+            steps {
+                checkout scm
+
+                script {
+                    env.GIT_SHA = sh(
+                        script: 'git rev-parse HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    env.IMAGE_TAG =
+                        "${env.GIT_SHA.take(12)}-${env.BUILD_NUMBER}"
+
+                    env.APP_IMAGE =
+                        "${env.REGISTRY_HOST}/${env.IMAGE_REPOSITORY}:${env.IMAGE_TAG}"
+                }
+
+                sh '''
+                    set -eu
+                    mkdir -p reports/ci
+                    git rev-parse HEAD > reports/ci/git-commit.txt
+                '''
+            }
+        }
+
+        stage('Environment Verification') {
+            steps {
+                sh '''
+                    set -eu
+
+                    git --version
+                    docker version
+                    gcloud version
+                    gitleaks version
+                    sonar-scanner --version
+
+                    mkdir -p reports/ci
+
+                    printf '{}\\n' > reports/ci/trivy-config.yaml
+
+                    trivy \
+                        --config "$WORKSPACE/reports/ci/trivy-config.yaml" \
+                        --version
+
+                    docker pull "$NODE_IMAGE"
+
+                    docker run --rm "$NODE_IMAGE" node --version
+                    docker run --rm "$NODE_IMAGE" npm --version
+
+                    df -h .
+                    docker system df
+                '''
+            }
+        }
+
+        stage('Secret Scanning') {
+            steps {
+                sh '''
+                    set -eu
+
+                    gitleaks git \
+                        --redact \
+                        --report-format json \
+                        --report-path reports/ci/gitleaks.json \
+                        .
+                '''
+            }
+        }
+
+        stage('Build Docker Images') {
+            stages {
+
+                stage('Build Main App Image') {
+                    steps {
+                        sh '''
+                            set -eu
+
+                            docker build \
+                                --pull \
+                                --target runtime \
+                                --label "org.opencontainers.image.revision=$GIT_SHA" \
+                                --tag "$APP_IMAGE" \
+                                .
+
+                            docker image inspect "$APP_IMAGE" \
+                                > reports/ci/image-inspect.json
+
+                            docker run --rm \
+                                --entrypoint /nodejs/bin/node \
+                                "$APP_IMAGE" \
+                                --version
+                        '''
+                    }
+                }
+
+                stage('Build Migration Image') {
+                    steps {
+                        sh '''
+                            set -eu
+
+                            echo "Reusing the application image for migration."
+
+                            docker run --rm \
+                                --network none \
+                                --entrypoint /nodejs/bin/node \
+                                "$APP_IMAGE" \
+                                -e "require('node:module').stripTypeScriptTypes(require('node:fs').readFileSync('/app/scripts/migrate-data.ts', 'utf8'))"
+
+                            docker run --rm \
+                                --network none \
+                                --entrypoint /nodejs/bin/node \
+                                "$APP_IMAGE" \
+                                -e "require('node:fs').accessSync('/app/.db/db.json')"
+
+                            printf '%s\\n' "$APP_IMAGE" \
+                                > reports/ci/migration-image.txt
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('Run Unit Tests') {
+            steps {
+                sh '''
+                    set -eu
+
+                    # Rootless Docker maps container root to the unprivileged
+                    # Jenkins user; any other id cannot write the workspace.
+                    RUN_AS="$(id -u):$(id -g)"
+                    if docker info --format '{{.SecurityOptions}}' |
+                        grep -q name=rootless; then
+                        RUN_AS=0:0
+                    fi
+
+                    docker run --rm \
+                        --user "$RUN_AS" \
+                        --cpus 3 \
+                        --memory 6g \
+                        --env HOME=/tmp \
+                        --env CI=true \
+                        --env NEXT_TELEMETRY_DISABLED=1 \
+                        --volume "$WORKSPACE:/app" \
+                        --workdir /app \
+                        "$NODE_IMAGE" \
+                        sh -ec '
+                            npm ci --no-audit --no-fund
+                            npm run lint
+                            npm run typecheck
+                            npm test -- \
+                                --coverage \
+                                --reporter=default \
+                                --reporter=junit \
+                                --outputFile=reports/ci/unit-tests.xml
+                        '
+
+                    test -s coverage/lcov.info
+                    mkdir -p reports/ci/coverage
+                    cp coverage/lcov.info coverage/coverage-summary.json \
+                        reports/ci/coverage/
+                '''
+            }
+
+            post {
+                always {
+                    junit(
+                        testResults: 'reports/ci/unit-tests.xml',
+                        allowEmptyResults: false
+                    )
+                }
+            }
+        }
+
+        stage('Run Integration Tests') {
+            steps {
+                // A separate copy of the shop with its own database and local
+                // stand-ins for Google and PayPal. Removed again at the end.
+                sh '''
+                    set -eu
+
+                    docker tag "$APP_IMAGE" easyshop-cloud:dev
+                    touch .env.local
+                    export TEST_JWT_SECRET="$(openssl rand -hex 48)"
+                    test_compose() {
+                        docker compose -p easyshop-it \
+                            -f compose.yaml -f compose.test.yaml "$@"
+                    }
+                    trap 'test_compose down --volumes' EXIT
+
+                    test_compose up -d app-test
+                    curl -fsS --retry 40 --retry-delay 2 --retry-all-errors -o /dev/null "http://127.0.0.1:3301/api/health?ready=1"
+
+                    docker run --rm \
+                        --network host \
+                        --env INTEGRATION_BASE_URL=http://127.0.0.1:3301 \
+                        --volume "$WORKSPACE:/app:ro" \
+                        --workdir /app \
+                        "$NODE_IMAGE" \
+                        sh -c 'node --test --test-reporter=spec "tests/integration/*.mjs"' \
+                        > reports/ci/integration-tests.txt 2>&1 || {
+                            cat reports/ci/integration-tests.txt
+                            exit 1
+                        }
+
+                    grep -E '(tests|pass|fail) [0-9]+$' reports/ci/integration-tests.txt
+                '''
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    sh '''
+                        set -eu
+
+                        sonar-scanner \
+                            -Dsonar.scm.revision="$GIT_SHA" \
+                            -Dsonar.buildString="$BUILD_NUMBER"
+                    '''
+                }
+            }
+        }
+
+        stage('SonarQube Quality Gate') {
+            steps {
+                // SonarQube has no webhook to Jenkins, because it refuses
+                // loopback targets. Wait for the report here, so that
+                // waitForQualityGate finds a finished task.
+                withSonarQubeEnv('SonarQube') {
+                    sh 'bash scripts/ci/sonar-report.sh reports/ci'
+                }
+
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        stage('Security Scan with Trivy') {
+            steps {
+                sh '''
+                    set -eu
+
+                    CONFIG="$WORKSPACE/reports/ci/trivy-config.yaml"
+
+                    trivy --config "$CONFIG" image \
+                        --scanners vuln,secret \
+                        --severity HIGH,CRITICAL \
+                        --format json \
+                        --output reports/ci/trivy-image.json \
+                        --exit-code 1 \
+                        "$APP_IMAGE"
+                '''
+            }
+        }
+
+        stage('Generate SBOM') {
+            steps {
+                sh '''
+                    set -eu
+
+                    trivy \
+                        --config "$WORKSPACE/reports/ci/trivy-config.yaml" \
+                        image \
+                        --format cyclonedx \
+                        --output reports/ci/sbom.cdx.json \
+                        "$APP_IMAGE"
+                '''
+            }
+        }
+
+        stage('Publication Approval') {
+            when {
+                expression { params.PUBLISH_IMAGE }
+            }
+
+            steps {
+                input(
+                    message: 'Publish the verified image to Artifact Registry?',
+                    ok: 'Approve publication'
+                )
+            }
+        }
+
+        stage('Push Docker Images') {
+            when {
+                expression { params.PUBLISH_IMAGE }
+            }
+
+            stages {
+
+                stage('Push Main App Image') {
+                    steps {
+                        sh '''
+                            set -eu
+                            set +x
+
+                            umask 077
+
+                            # Short-lived token of the VM's service account. No key file.
+                            export DOCKER_CONFIG="$(mktemp -d)"
+                            trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+
+                            gcloud auth print-access-token |
+                                docker login "https://$REGISTRY_HOST" \
+                                    --username oauth2accesstoken \
+                                    --password-stdin
+
+                            docker push "$APP_IMAGE"
+
+                            DIGEST="$(gcloud artifacts docker images describe \
+                                "$APP_IMAGE" \
+                                --format 'value(image_summary.digest)')"
+
+                            case "$DIGEST" in
+                                sha256:*) ;;
+                                *) exit 1 ;;
+                            esac
+
+                            printf '%s/%s@%s\\n' \
+                                "$REGISTRY_HOST" \
+                                "$IMAGE_REPOSITORY" \
+                                "$DIGEST" \
+                                > reports/ci/published-image.txt
+                        '''
+                    }
+                }
+
+                stage('Push Migration Image') {
+                    steps {
+                        sh '''
+                            set -eu
+
+                            test -s reports/ci/published-image.txt
+
+                            cp reports/ci/published-image.txt \
+                                reports/ci/published-migration-image.txt
+
+                            echo "Migration uses the same published digest."
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('Update Kubernetes Manifests') {
+            when {
+                expression { params.PUBLISH_IMAGE }
+            }
+
+            steps {
+                sh '''
+                    set -eu
+
+                    test -s reports/ci/published-image.txt
+
+                    echo "Preparing deployment image contract."
+
+                    cp reports/ci/published-image.txt \
+                        reports/ci/gitops-image-contract.txt
+
+                    echo "Nothing is deployed before the next approval."
+                '''
+            }
+        }
+
+        stage('GitOps Deployment Approval') {
+            when {
+                expression { params.PUBLISH_IMAGE }
+            }
+
+            steps {
+                input(
+                    message: 'Deploy the published image to GKE with Argo CD?',
+                    ok: 'Approve deployment'
+                )
+            }
+        }
+
+        stage('Argo CD Synchronization') {
+            when {
+                expression { params.PUBLISH_IMAGE }
+            }
+
+            steps {
+                // Jenkins may only read the cluster and start a sync.
+                // Argo CD makes the changes.
+                sh '''
+                    set -eu
+
+                    export KUBECONFIG="$(mktemp)"
+                    trap 'rm -f "$KUBECONFIG"' EXIT
+                    gcloud container clusters get-credentials easyshop \
+                        --project "$GCP_PROJECT_ID" \
+                        --zone "$GCP_REGION-b" \
+                        --dns-endpoint
+
+                    IMAGE="$(cat reports/ci/published-image.txt)"
+                    state() {
+                        kubectl -n argocd get application "$1" \
+                            -o jsonpath="{.status.operationState.$2}"
+                    }
+
+                    for APP in easyshop-migration easyshop-app; do
+                        BEFORE="$(state "$APP" startedAt)"
+                        kubectl -n argocd patch application "$APP" --type merge --patch \
+                            "{\\"spec\\":{\\"source\\":{\\"kustomize\\":{\\"images\\":[\\"app=$IMAGE\\"]}}},\\"operation\\":{\\"sync\\":{}}}"
+
+                        for _ in $(seq 100); do
+                            sleep 3
+                            [ "$(state "$APP" startedAt)" != "$BEFORE" ] || continue
+                            PHASE="$(state "$APP" phase)"
+                            case "$PHASE" in
+                                Succeeded) break ;;
+                                Failed | Error) state "$APP" message; exit 1 ;;
+                            esac
+                        done
+                        echo "$APP: $PHASE"
+                        [ "$PHASE" = Succeeded ]
+                    done
+                '''
+            }
+        }
+
+        stage('Post-Deployment Verification') {
+            when {
+                expression { params.PUBLISH_IMAGE }
+            }
+
+            steps {
+                // A pod is ready only when the shop answers and reaches MongoDB.
+                sh '''
+                    set -eu
+
+                    export KUBECONFIG="$(mktemp)"
+                    trap 'rm -f "$KUBECONFIG"' EXIT
+                    gcloud container clusters get-credentials easyshop \
+                        --project "$GCP_PROJECT_ID" \
+                        --zone "$GCP_REGION-b" \
+                        --dns-endpoint
+
+                    kubectl -n easyshop-gcp rollout status deployment/app --timeout 5m
+                    kubectl -n easyshop-gcp get pods \
+                        -l app.kubernetes.io/name=app \
+                        -o jsonpath='{range .items[*]}{.metadata.name} {.spec.containers[0].image}{"\\n"}{end}' |
+                        tee reports/ci/deployed-pods.txt
+
+                    grep -q . reports/ci/deployed-pods.txt
+                    ! grep -vF "$(cat reports/ci/published-image.txt)" reports/ci/deployed-pods.txt
+
+                    kubectl -n argocd get applications \
+                        -o custom-columns=NAME:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status |
+                        tee reports/ci/argocd-applications.txt
+                '''
+            }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts(
+                artifacts: 'reports/ci/**',
+                allowEmptyArchive: true,
+                fingerprint: true
+            )
+        }
+
+        success {
+            echo 'Configured CI quality and security gates passed.'
+        }
+
+        failure {
+            echo 'Pipeline failed. Review the failing stage and reports.'
+        }
+    }
+}

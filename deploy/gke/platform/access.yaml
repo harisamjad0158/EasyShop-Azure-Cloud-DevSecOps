@@ -1,0 +1,44 @@
+# Secret Manager access. Each service account can read only its own secrets.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: app
+  labels: { stage: platform }
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mongodb
+  labels: { stage: platform }
+automountServiceAccountToken: false
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: app
+  labels: { stage: platform }
+spec:
+  provider: gke
+  parameters:
+    secrets: |
+      - resourceName: projects/easyshop-gcp-261227/secrets/easyshop-jwt-secret/versions/latest
+        path: jwt-secret
+      - resourceName: projects/easyshop-gcp-261227/secrets/easyshop-mongodb-uri/versions/latest
+        path: mongodb-uri
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: mongodb
+  labels: { stage: platform }
+spec:
+  provider: gke
+  parameters:
+    secrets: |
+      - resourceName: projects/easyshop-gcp-261227/secrets/easyshop-mongodb-root-password/versions/latest
+        path: root-password
+      - resourceName: projects/easyshop-gcp-261227/secrets/easyshop-mongodb-app-password/versions/latest
+        path: app-password
+      - resourceName: projects/easyshop-gcp-261227/secrets/easyshop-mongodb-keyfile/versions/latest
+        path: keyfile

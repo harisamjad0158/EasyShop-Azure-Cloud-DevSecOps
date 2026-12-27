@@ -1,0 +1,5 @@
+# The secret comes from scripts/gcp/create-monitoring-secrets.sh.
+fullnameOverride: mongodb-exporter
+existingSecret: { name: mongodb-metrics, key: mongodb-uri }
+resources: { requests: { cpu: 20m, memory: 48Mi }, limits: { memory: 128Mi } }
+serviceMonitor: { enabled: true, interval: 30s }

@@ -1,0 +1,87 @@
+# Everything is closed except DNS and the way from the app and the migration to MongoDB.
+# The kubelet probes and "kubectl port-forward" come from the node and still work.
+# The load balancer gets its own rule in ../public.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  labels: { stage: platform }
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  labels: { stage: platform }
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } }
+          podSelector: { matchExpressions: [{ key: k8s-app, operator: In, values: [kube-dns, node-local-dns] }] }
+        - ipBlock: { cidr: 169.254.20.10/32 }
+      ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mongodb-clients
+  labels: { stage: platform }
+spec:
+  podSelector: { matchLabels: { mongodb-client: "true" } }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector: { matchLabels: { app.kubernetes.io/name: mongodb } }
+      ports:
+        - { port: 27017, protocol: TCP }
+---
+# MongoDB carries the client label too: a replica set member connects to itself.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mongodb-server
+  labels: { stage: platform }
+spec:
+  podSelector: { matchLabels: { app.kubernetes.io/name: mongodb } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { mongodb-client: "true" } }
+      ports:
+        - { port: 27017, protocol: TCP }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mongodb-metrics
+  labels: { stage: platform }
+spec:
+  podSelector: { matchLabels: { app.kubernetes.io/name: mongodb } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: monitoring } }
+          podSelector: { matchLabels: { app.kubernetes.io/name: prometheus-mongodb-exporter } }
+      ports:
+        - { port: 27017, protocol: TCP }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: app-probe
+  labels: { stage: platform }
+spec:
+  podSelector: { matchLabels: { app.kubernetes.io/name: app } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: monitoring } }
+          podSelector: { matchLabels: { app.kubernetes.io/name: prometheus-blackbox-exporter } }
+      ports:
+        - { port: 3000, protocol: TCP }

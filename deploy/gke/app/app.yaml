@@ -1,0 +1,91 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: app
+  labels: { stage: app }
+  annotations:
+    cloud.google.com/neg: '{"ingress": true}'
+    cloud.google.com/backend-config: '{"default": "app"}'
+spec:
+  selector: { app.kubernetes.io/name: app }
+  ports:
+    - { name: http, port: 3000, targetPort: http }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: app
+  labels: { stage: app }
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app.kubernetes.io/name: app } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  labels: { stage: app }
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  # One node only: replace the pods one after the other.
+  strategy: { rollingUpdate: { maxSurge: 0, maxUnavailable: 1 } }
+  selector: { matchLabels: { app.kubernetes.io/name: app } }
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: app
+        mongodb-client: "true"
+    spec:
+      serviceAccountName: app
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: app
+          image: app
+          args: [/launcher/launcher.mjs, /app/server.js]
+          env:
+            # The address of the port-forward. Change it together with a public address.
+            - { name: APP_URL, value: "http://127.0.0.1:3400" }
+            - { name: NODE_OPTIONS, value: --max-old-space-size=512 }
+          ports:
+            - { name: http, containerPort: 3000 }
+          startupProbe:
+            httpGet: { path: /api/health, port: http }
+            periodSeconds: 3
+            failureThreshold: 40
+          livenessProbe:
+            httpGet: { path: /api/health, port: http }
+            periodSeconds: 20
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet: { path: "/api/health?ready=1", port: http }
+            periodSeconds: 10
+            timeoutSeconds: 6
+          resources:
+            requests: { cpu: 250m, memory: 384Mi }
+            limits: { cpu: "1", memory: 768Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: secrets, mountPath: /mnt/secrets, readOnly: true }
+            - { name: launcher, mountPath: /launcher, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+            - { name: cache, mountPath: /app/.next/cache }
+      volumes:
+        - name: secrets
+          csi:
+            driver: secrets-store-gke.csi.k8s.io
+            readOnly: true
+            volumeAttributes: { secretProviderClass: app }
+        - { name: launcher, configMap: { name: launcher } }
+        - { name: tmp, emptyDir: { sizeLimit: 128Mi } }
+        - { name: cache, emptyDir: { sizeLimit: 128Mi } }

@@ -1,0 +1,53 @@
+# Argo CD chart 10.20.14 with the hardened images of stage 11, pinned to the published digests.
+global:
+  image:
+    repository: europe-west1-docker.pkg.dev/easyshop-gcp-261227/easyshop/argocd-hardened
+    tag: v3.6.7-hardened-20261227@sha256:250ce5552c4bacb18d4a4d534cfc190a753b7e5379653c72b76b8727ef864ef3
+  networkPolicy: { create: true, defaultDenyIngress: true }
+crds: { install: true, keep: true }
+configs:
+  params: { server.insecure: false }
+  cm:
+    timeout.reconciliation: 60s
+  rbac:
+    policy.default: role:authenticated
+    policy.csv: |
+      p, role:authenticated, applications, get, easyshop/*, allow
+controller:
+  replicas: 1
+  metrics: { enabled: true, serviceMonitor: { enabled: true } }
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { cpu: 500m, memory: 768Mi }
+server:
+  replicas: 1
+  metrics: { enabled: true, serviceMonitor: { enabled: true } }
+  service: { type: ClusterIP }
+  ingress: { enabled: false }
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 250m, memory: 384Mi }
+repoServer:
+  replicas: 1
+  metrics: { enabled: true, serviceMonitor: { enabled: true } }
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { cpu: 500m, memory: 768Mi }
+redis:
+  enabled: true
+  image:
+    repository: europe-west1-docker.pkg.dev/easyshop-gcp-261227/easyshop/redis-hardened
+    tag: 8.6.10-gcp-20261227@sha256:d9ba851791f57179596bc5a186d8e492cca3f82e9f2833f1ca2985f6a9a908c7
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { cpu: 200m, memory: 256Mi }
+redis-ha: { enabled: false }
+dex: { enabled: false }
+applicationSet: { replicas: 0 }
+notifications: { enabled: false }
+commitServer: { enabled: false }
+redisSecretInit:
+  enabled: true
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { cpu: 200m, memory: 256Mi }

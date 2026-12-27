@@ -1,0 +1,25 @@
+# Calls the health page of the shop, which also checks MongoDB.
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: easyshop
+spec:
+  jobName: easyshop
+  interval: 30s
+  module: http_2xx
+  prober: { url: "blackbox.monitoring.svc:9115" }
+  targets:
+    staticConfig:
+      static: ["http://app.easyshop-gcp.svc:3000/api/health?ready=1", "http://app.easyshop-gcp.svc:3000/"]
+---
+# Jenkins runs on its own VM. The firewall lets only the pod range reach this port.
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: ScrapeConfig
+metadata:
+  name: jenkins
+spec:
+  jobName: jenkins
+  metricsPath: /prometheus/
+  scrapeInterval: 60s
+  staticConfigs:
+    - targets: ["easyshop-jenkins.europe-west1-b.c.easyshop-gcp-261227.internal:9101"]
