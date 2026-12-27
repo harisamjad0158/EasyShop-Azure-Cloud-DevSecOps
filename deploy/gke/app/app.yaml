@@ -28,7 +28,9 @@ metadata:
   name: app
   labels: { stage: app }
 spec:
-  # The autoscaler below sets the number of pods.
+  # The autoscaler below may raise this. Argo CD ignores only its changes (applications.yaml), so a shop that was
+  # switched off by hand is still reported and repaired.
+  replicas: 2
   revisionHistoryLimit: 3
   # One node only: replace the pods one after the other.
   strategy: { rollingUpdate: { maxSurge: 0, maxUnavailable: 1 } }

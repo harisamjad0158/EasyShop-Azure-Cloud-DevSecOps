@@ -84,7 +84,7 @@ sync)
     kubectl -n argocd annotate application "$app" argocd.argoproj.io/refresh=hard --overwrite >/dev/null; sleep 6
     before=$(state "$app" startedAt)
     # The operator's resource definitions are too large for the normal way of applying them.
-    kubectl -n argocd patch application "$app" --type merge -p '{"operation":{"sync":{"syncOptions":["CreateNamespace=true","ServerSideApply=true"]}}}' >/dev/null
+    kubectl -n argocd patch application "$app" --type merge -p '{"operation":{"sync":{"syncOptions":["CreateNamespace=true","ServerSideApply=true","RespectIgnoreDifferences=true"]}}}' >/dev/null
     phase=Running
     for _ in $(seq 100); do
       sleep 3
