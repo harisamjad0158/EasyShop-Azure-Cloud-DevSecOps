@@ -1,0 +1,60 @@
+# The only public entry. Replace PUBLIC_HOST, and set APP_URL in ../app/app.yaml to the same https address.
+apiVersion: networking.gke.io/v1
+kind: ManagedCertificate
+metadata:
+  name: app
+spec:
+  domains: [PUBLIC_HOST]
+---
+apiVersion: networking.gke.io/v1beta1
+kind: FrontendConfig
+metadata:
+  name: app
+spec:
+  redirectToHttps: { enabled: true }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app
+  annotations:
+    kubernetes.io/ingress.class: gce
+    kubernetes.io/ingress.global-static-ip-name: easyshop-app
+    networking.gke.io/managed-certificates: app
+    networking.gke.io/v1beta1.FrontendConfig: app
+spec:
+  rules:
+    - host: PUBLIC_HOST
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: app, port: { name: http } } }
+---
+# The login limiter trusts the last entry of X-Forwarded-For. Google's load balancer puts its
+# own address there, so all visitors would share one counter. This leaves the visitor's address.
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: app
+spec:
+  timeoutSec: 30
+  connectionDraining: { drainingTimeoutSec: 30 }
+  healthCheck: { type: HTTP, requestPath: /api/health, port: 3000, checkIntervalSec: 15 }
+  customRequestHeaders:
+    headers: ["X-Forwarded-For:{client_ip_address}"]
+---
+# Google front ends and health checks.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: app-load-balancer
+spec:
+  podSelector: { matchLabels: { app.kubernetes.io/name: app } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - ipBlock: { cidr: 130.211.0.0/22 }
+        - ipBlock: { cidr: 35.191.0.0/16 }
+      ports:
+        - { port: 3000, protocol: TCP }
