@@ -33,7 +33,9 @@ open)
   forward easyshop-gcp app 3400:3000 &
   forward argocd argocd-server 8443:443 https &
   # Cloud Shell's web preview needs plain HTTP, and Argo CD speaks only HTTPS.
-  keep python3 "$(dirname "$0")/argocd-preview.py" &
+  cert=$(mktemp)
+  kubectl -n argocd get secret argocd-secret -o jsonpath='{.data.tls\.crt}' | base64 -d > "$cert"
+  keep python3 "$(dirname "$0")/argocd-preview.py" "$cert" &
   forward monitoring grafana 3000:80 &
   forward monitoring prom-prometheus 9090:9090 &
   forward monitoring prom-alertmanager 9093:9093 &
