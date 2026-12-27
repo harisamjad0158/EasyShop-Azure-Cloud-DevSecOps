@@ -26,13 +26,14 @@ metadata:
   name: app
   labels: { stage: app }
 spec:
-  replicas: 2
+  # The autoscaler below sets the number of pods.
   revisionHistoryLimit: 3
   # One node only: replace the pods one after the other.
   strategy: { rollingUpdate: { maxSurge: 0, maxUnavailable: 1 } }
   selector: { matchLabels: { app.kubernetes.io/name: app } }
   template:
     metadata:
+      annotations: { easyshop/launcher: "2" } # raise it when launcher.mjs changes, so that new pods start
       labels:
         app.kubernetes.io/name: app
         mongodb-client: "true"
@@ -56,6 +57,7 @@ spec:
             - { name: NODE_OPTIONS, value: --max-old-space-size=512 }
           ports:
             - { name: http, containerPort: 3000 }
+            - { name: metrics, containerPort: 9464 }
           startupProbe:
             httpGet: { path: /api/health, port: http }
             periodSeconds: 3
@@ -89,3 +91,17 @@ spec:
         - { name: launcher, configMap: { name: launcher } }
         - { name: tmp, emptyDir: { sizeLimit: 128Mi } }
         - { name: cache, emptyDir: { sizeLimit: 128Mi } }
+---
+# The node has room for one more pod. Two always run.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: app
+  labels: { stage: app }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: app }
+  minReplicas: 2
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: AverageValue, averageValue: 600m } }

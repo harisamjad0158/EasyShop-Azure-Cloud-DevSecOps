@@ -286,6 +286,24 @@ pipeline {
                         --output reports/ci/trivy-image.json \
                         --exit-code 1 \
                         "$APP_IMAGE"
+
+                    trivy --config "$CONFIG" fs \
+                        --scanners vuln,secret \
+                        --severity HIGH,CRITICAL \
+                        --skip-dirs node_modules,.next,coverage,reports \
+                        --format json \
+                        --output reports/ci/trivy-source.json \
+                        --exit-code 1 \
+                        .
+
+                    for DIR in deploy monitoring; do
+                        trivy --config "$CONFIG" config \
+                            --severity HIGH,CRITICAL \
+                            --format json \
+                            --output "reports/ci/trivy-config-$DIR.json" \
+                            --exit-code 1 \
+                            "$DIR"
+                    done
                 '''
             }
         }
