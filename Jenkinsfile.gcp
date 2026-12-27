@@ -36,10 +36,7 @@ pipeline {
 
         stage('Clone Repository') {
             steps {
-                checkout scmGit(
-                    branches: [[name: 'main']],
-                    userRemoteConfigs: [[url: 'https://github.com/harisamjad0158/EasyShop-Azure-Cloud-DevSecOps.git']]
-                )
+                checkout scm
 
                 script {
                     env.GIT_SHA = sh(

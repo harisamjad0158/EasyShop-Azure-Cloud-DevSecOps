@@ -1,0 +1,74 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: monitoring
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://prometheus-community.github.io/helm-charts
+    - https://github.com/harisamjad0158/EasyShop-Azure-Cloud-DevSecOps.git
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: monitoring }
+  clusterResourceWhitelist:
+    - { group: "*", kind: "*" } # the operator brings its own resource definitions and roles
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring-prometheus
+  namespace: argocd
+spec:
+  project: monitoring
+  sources:
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: kube-prometheus-stack
+      targetRevision: 96.11.0
+      helm: { releaseName: prometheus, valueFiles: [$values/monitoring/prometheus/values.yaml] }
+    - { repoURL: https://github.com/harisamjad0158/EasyShop-Azure-Cloud-DevSecOps.git, targetRevision: feature/gcp-deployment, ref: values }
+  destination: { server: https://kubernetes.default.svc, namespace: monitoring }
+  syncPolicy: { syncOptions: [CreateNamespace=true, ServerSideApply=true] }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring-blackbox
+  namespace: argocd
+spec:
+  project: monitoring
+  sources:
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: prometheus-blackbox-exporter
+      targetRevision: 13.0.0
+      helm: { releaseName: blackbox, valueFiles: [$values/monitoring/exporters/blackbox.yaml] }
+    - { repoURL: https://github.com/harisamjad0158/EasyShop-Azure-Cloud-DevSecOps.git, targetRevision: feature/gcp-deployment, ref: values }
+  destination: { server: https://kubernetes.default.svc, namespace: monitoring }
+  syncPolicy: { syncOptions: [CreateNamespace=true, ServerSideApply=true] }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring-mongodb
+  namespace: argocd
+spec:
+  project: monitoring
+  sources:
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: prometheus-mongodb-exporter
+      targetRevision: 4.2.1
+      helm: { releaseName: mongodb, valueFiles: [$values/monitoring/exporters/mongodb.yaml] }
+    - { repoURL: https://github.com/harisamjad0158/EasyShop-Azure-Cloud-DevSecOps.git, targetRevision: feature/gcp-deployment, ref: values }
+  destination: { server: https://kubernetes.default.svc, namespace: monitoring }
+  syncPolicy: { syncOptions: [CreateNamespace=true, ServerSideApply=true] }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring-easyshop
+  namespace: argocd
+spec:
+  project: monitoring
+  source:
+    repoURL: https://github.com/harisamjad0158/EasyShop-Azure-Cloud-DevSecOps.git
+    targetRevision: feature/gcp-deployment
+    path: monitoring/easyshop
+  destination: { server: https://kubernetes.default.svc, namespace: monitoring }

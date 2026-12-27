@@ -1,0 +1,28 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: easyshop
+spec:
+  groups:
+    - name: easyshop
+      rules:
+        - alert: EasyShopDown
+          expr: min(probe_success{job="easyshop"}) == 0
+          for: 1m
+          labels: { severity: critical }
+          annotations: { summary: The shop or its database does not answer }
+        - alert: EasyShopSlow
+          expr: max(avg_over_time(probe_duration_seconds{job="easyshop"}[5m])) > 2
+          for: 5m
+          labels: { severity: warning }
+          annotations: { summary: The shop needs more than two seconds to answer }
+        - alert: MongoDBDown
+          expr: mongodb_up == 0 or absent(mongodb_up)
+          for: 2m
+          labels: { severity: critical }
+          annotations: { summary: MongoDB does not answer the exporter }
+        - alert: ArgoCDOutOfSync
+          expr: argocd_app_info{sync_status!="Synced"} == 1
+          for: 15m
+          labels: { severity: warning }
+          annotations: { summary: "The cluster differs from Git: {{ $labels.name }}" }

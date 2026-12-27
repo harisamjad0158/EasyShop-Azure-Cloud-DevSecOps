@@ -20,8 +20,8 @@ spec:
     requests.memory: 3Gi
     limits.cpu: "4"
     limits.memory: 6Gi
-    persistentvolumeclaims: "1"
-    requests.storage: 10Gi
+    persistentvolumeclaims: "2" # the second one is for a restore test
+    requests.storage: 20Gi
     services.loadbalancers: "0"
     services.nodeports: "0"
 ---
