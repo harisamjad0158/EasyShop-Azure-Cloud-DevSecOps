@@ -44,8 +44,6 @@ resource "google_container_cluster" "easyshop" {
     }
   }
 
-  # No network is authorized, in case the IP endpoint is ever switched on.
-  master_authorized_networks_config {}
 
   workload_identity_config {
     workload_pool = "${var.project_id}.svc.id.goog"
