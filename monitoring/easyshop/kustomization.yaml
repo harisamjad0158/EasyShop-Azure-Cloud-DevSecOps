@@ -2,3 +2,8 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: monitoring
 resources: [targets.yaml, alerts.yaml]
+# Grafana loads every ConfigMap with this label.
+configMapGenerator:
+  - name: easyshop-dashboard
+    files: [easyshop.json=dashboard.json]
+    options: { labels: { grafana_dashboard: "1" }, disableNameSuffixHash: true }

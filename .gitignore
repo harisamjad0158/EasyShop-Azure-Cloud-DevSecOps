@@ -78,24 +78,30 @@ Thumbs.db
 *.mongodb
 mongodb/
 
-terraform/.terraform/*
-terraform/terra-key.pub
-terraform/terra-key
-terraform/terraform.tfstate*
-terraform/.terraform.lock.hcl
-terraform/.terraform/modules/*
+legacy/aws/terraform/.terraform/*
+legacy/aws/terraform/terra-key.pub
+legacy/aws/terraform/terra-key
+legacy/aws/terraform/terraform.tfstate*
+legacy/aws/terraform/.terraform.lock.hcl
+legacy/aws/terraform/.terraform/modules/*
 
 .terraform.tfstate.lock.info
-terraform/.terraform
+legacy/aws/terraform/.terraform
 .terraform.lock.hcl
 .terraform
 terraform.tfstate
 terraform.tfstate.backup
-terraform/terraform.tfstate
-terraform/terraform.tfstate.backup
+legacy/aws/terraform/terraform.tfstate
+legacy/aws/terraform/terraform.tfstate.backup
 terra-key.pub
 terra-key
 
 # local tools and sensitive reports
 .claude/
 reports/
+
+# Terraform state, plans and values
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
