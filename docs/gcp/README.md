@@ -81,8 +81,9 @@ bash scripts/gcp/backup.sh list
 bash scripts/gcp/backup.sh test     # restores the newest snapshot to a temporary disk and compares all documents
 ```
 
-Tested on 27 December 2026: the restored copy had the same 516 products as the live database. Snapshots are made by hand
-and stay until you delete them. To go back to a snapshot, stop the shop and the database, create the claim
+Tested on 27 December 2026: the restored copy had the same 516 products as the live database. Google
+also takes a snapshot every day at 02:00 UTC and keeps it for seven days (`backup.tf`, with the disk name in `terraform.tfvars`).
+Snapshots made by hand stay until you delete them. To go back to a snapshot, stop the shop and the database, create the claim
 `data-mongodb-0` from the snapshot and synchronize `easyshop-database`. This last step has not been rehearsed.
 
 ## Pause and resume
@@ -90,18 +91,11 @@ and stay until you delete them. To go back to a snapshot, stop the shop and the 
 GKE has no stop command. `platform.sh pause` removes the node and stops the VM. The data, the cluster settings and the
 registry stay, and only the disks and the registry are still charged.
 
-## Tests done on the cluster, 27 December 2026
+## Diagrams and reports
 
-| Test | Result |
-| --- | --- |
-| Register, wrong password, sign in, cart, order, stock, cancel | 11 of 11 passed, test customer deleted |
-| Database without login, with a wrong password, from an unlabelled pod | refused |
-| MongoDB pod replaced | data kept |
-| Change made by hand in the cluster | Argo CD reported it and restored the Git state |
-| Shop switched off | EasyShopDown fired after about 80 seconds and cleared after the repair |
-| Snapshot restored | same documents as the live database |
-
-Not tested: browser suite on the cluster, load, real Google and PayPal accounts, the public load balancer.
+- [Architecture](../images/gcp-architecture.svg), [pipeline](../images/gcp-pipeline.svg),
+  [network and access](../images/gcp-network.svg), [GitOps](../images/gcp-gitops.svg), [monitoring](../images/gcp-monitoring.svg)
+- [Test report](testing.md), [security report](security.md)
 
 ## Going public later
 

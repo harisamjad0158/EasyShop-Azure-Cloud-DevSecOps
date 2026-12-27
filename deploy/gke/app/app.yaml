@@ -18,6 +18,8 @@ metadata:
   labels: { stage: app }
 spec:
   minAvailable: 1
+  # Without this, the last pod blocks a pause for up to an hour, although its database is already gone.
+  unhealthyPodEvictionPolicy: AlwaysAllow
   selector: { matchLabels: { app.kubernetes.io/name: app } }
 ---
 apiVersion: apps/v1
