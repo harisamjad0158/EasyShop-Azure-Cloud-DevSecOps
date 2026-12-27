@@ -16,8 +16,8 @@ const config = [
   ...nextVitals,
   ...nextTypescript,
   {
-    // Plain Node scripts in CommonJS, where require() is the module syntax.
-    files: ['**/*.cjs'],
+    // CommonJS and mongosh scripts, where require() is the module syntax.
+    files: ['**/*.cjs', 'deploy/**/*.js'],
     rules: { '@typescript-eslint/no-require-imports': 'off' }
   }
 ];
