@@ -48,7 +48,7 @@ open)
   portals &
   # Cloud Shell's web preview needs plain HTTP, and Argo CD speaks only HTTPS.
   cert=$(mktemp)
-  kubectl -n argocd get secret argocd-secret -o jsonpath='{.data.tls\\.crt}' | base64 -d > "$cert"
+  kubectl -n argocd get secret argocd-secret -o jsonpath='{.data.tls\.crt}' | base64 -d > "$cert"
   keep python3 "$(dirname "$0")/argocd-preview.py" "$cert" &
   cat <<'T'
 EasyShop      http://127.0.0.1:3400
