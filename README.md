@@ -1,4 +1,4 @@
-<p align="center"><img width="180" alt="EasyShop logo" src="https://github.com/user-attachments/assets/90645bf6-21bc-476e-a680-0ba35f815b26" /></p>
+<p align="center"><img width="110" alt="EasyShop logo" src="public/logo.svg" /></p>
 
 <h1 align="center">EasyShop — End-to-End GCP Cloud DevSecOps Platform</h1>
 
@@ -23,7 +23,7 @@ EasyShop is an online shop with 516 products in nine departments. The shop is th
 | Release information | State on 28 December 2026 |
 | --- | --- |
 | Deployed revision | [`b89fedb`](https://github.com/harisamjad0158/EasyShop-GCP-Cloud-DevSecOps/commit/b89fedb9a93e59205e4d073977d70782db1ae2a9), 27 December 2026, 22:16 UTC |
-| Last pipeline run | number 12 at `c05f9ea`, passed |
+| Last pipeline run | number 12 at `c05f9ea`, all checks passed, publication not requested |
 | Waiting for release | privacy functions and the daily data clean-up, tested but not deployed |
 
 ![EasyShop storefront](docs/images/home-light.png)
@@ -242,6 +242,10 @@ On 28 December 2026 the plan showed no drift. Only a person runs `terraform appl
 | Security | Pod Security `restricted`, no root, read-only file system, no API token in the pods, traffic closed by default |
 | Limits | quota of eight pods, no load balancer, no node port |
 
+<img width="900" alt="Argo CD shows the shop as healthy and waiting for the next release" src="https://github.com/user-attachments/assets/8de0903c-e264-4067-9175-1b6ebd48f0f4" />
+
+Argo CD on 28 December 2026: the shop is healthy. `OutOfSync` means that a newer revision in Git waits for its approval.
+
 Resources, probes, storage, network rules and commands: [Kubernetes guide](docs/gcp/kubernetes.md).
 
 ## Addresses and ports
@@ -280,7 +284,9 @@ The Jenkins job `EasyShop-GCP-CI` uses [`Jenkinsfile.gcp`](Jenkinsfile.gcp). Sta
 | Approval 2 | a person approves the deployment |
 | Verification | Argo CD reports success, and each shop pod is ready and runs the published digest |
 
-Jenkins keeps the reports of the last 15 runs: commit, tests, scans, SBOM, digest and deployed pods.
+<img width="900" alt="Jenkins run 12 with all checks passed" src="https://github.com/user-attachments/assets/1883a445-e3b0-4612-91dd-83dc26250aab" />
+
+Run 12 took 4 minutes and 41 seconds. It ended after the checks, because nobody asked for a publication. Jenkins keeps the reports of the last 15 runs: commit, tests, scans, SBOM, digest and deployed pods.
 
 ## Database and recovery
 
