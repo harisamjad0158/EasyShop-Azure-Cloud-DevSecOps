@@ -224,6 +224,12 @@ More in the [test report](docs/gcp/testing.md).
 Details and open findings: [security report](docs/gcp/security.md), [web and API security](docs/gcp/web-security.md),
 [data protection](docs/gcp/data-protection.md).
 
+<img width="631" height="364" alt="{0DBB784E-AC74-4C0D-AF4C-FCBC72084FB1}" src="https://github.com/user-attachments/assets/f8b4c7df-6fc2-47dd-b532-2eab878557dd" />
+
+<img width="935" height="401" alt="{AB3B9F65-F7E4-4BBD-81A9-D484D62467D4}" src="https://github.com/user-attachments/assets/1883a445-e3b0-4612-91dd-83dc26250aab" />
+
+<img width="938" height="404" alt="{23E9F34D-87AB-459E-A0F0-13CFB80ACDB4}" src="https://github.com/user-attachments/assets/8de0903c-e264-4067-9175-1b6ebd48f0f4" />
+
 Known limits: one node and one MongoDB member, so an outage of the node stops the shop. Login throttling counts per pod.
 Unpaid PayPal orders hold stock until they are cancelled. 13 grocery products have no image. Use invented
 data only: the legal details of an operator are missing.
@@ -236,6 +242,8 @@ A budget alert is set at €100.
 
 From Windows, `powershell -ExecutionPolicy Bypass -File scripts\gcp\platform.ps1 pause` (or `resume`, `status`) does the same as
 `platform.sh`.
+
+
 
 ## Troubleshooting
 
