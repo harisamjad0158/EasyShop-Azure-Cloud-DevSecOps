@@ -517,6 +517,16 @@ pipeline {
                 allowEmptyArchive: true,
                 fingerprint: true
             )
+
+            // One Slack message for each run. A problem here never fails the build.
+            script {
+                withEnv([
+                    "RESULT=${currentBuild.currentResult}",
+                    "PREVIOUS_RESULT=${currentBuild.previousBuild?.result ?: 'NONE'}"
+                ]) {
+                    sh 'bash scripts/ci/notify.sh reports/ci || true'
+                }
+            }
         }
 
         success {

@@ -31,36 +31,88 @@ prometheus:
           accessModes: [ReadWriteOnce]
           resources: { requests: { storage: 10Gi } }
 alertmanager:
+  # The layout of every Slack message. docs/gcp/slack.md explains the routes.
+  templateFiles:
+    easyshop.tmpl: |-
+      {{ define "easyshop.test" }}{{ if .CommonLabels.test }}[TEST] {{ end }}{{ end }}
+      {{ define "easyshop.title" }}{{ template "easyshop.test" . }}{{ if eq .Status "resolved" }}Solved{{ else }}{{ .CommonLabels.severity | title }}{{ end }}: {{ .CommonLabels.alertname }}{{ end }}
+      {{ define "easyshop.source" }}{{ or .CommonLabels.source .CommonLabels.namespace .CommonLabels.job "Kubernetes" }}{{ end }}
+      {{ define "easyshop.link" }}{{ or .CommonAnnotations.dashboard "http://127.0.0.1:3000/" }}{{ end }}
+      {{ define "easyshop.time" }}{{ with index .Alerts 0 }}{{ if eq .Status "resolved" }}{{ .EndsAt.UTC.Format "2006-01-02 15:04:05" }}{{ else }}{{ .StartsAt.UTC.Format "2006-01-02 15:04:05" }}{{ end }}{{ end }} UTC{{ end }}
+      {{ define "easyshop.text" }}{{ range .Alerts }}{{ or .Annotations.summary .Annotations.description }}{{ "\n" }}{{ end }}{{ end }}
   config:
     route:
       receiver: "null"
-      group_by: [alertname]
+      group_by: [alertname, severity]
       group_wait: 30s
       group_interval: 1m
       repeat_interval: 12h
       routes:
+        # One message for each Jenkins run. scripts/ci/notify.sh sends it.
+        - receiver: slack-pipeline
+          matchers: ['event = "pipeline"']
+          group_by: [alertname, build]
+          group_wait: 5s
+          repeat_interval: 24h
         - receiver: slack
-          matchers: ['severity =~ "warning|critical"']
+          matchers: ['severity = "critical"']
+          repeat_interval: 4h
+        - receiver: slack
+          matchers: ['severity = "warning"']
         - receiver: slack-status
           matchers: ['severity = "status"']
           group_wait: 5s
           repeat_interval: 24h
+    # The first four rules are the defaults of the chart. The others keep one cause from sending several messages.
+    inhibit_rules:
+      - { source_matchers: ['severity = critical'], target_matchers: ['severity =~ warning|info'], equal: [namespace, alertname] }
+      - { source_matchers: ['severity = warning'], target_matchers: ['severity = info'], equal: [namespace, alertname] }
+      - { source_matchers: ['alertname = InfoInhibitor'], target_matchers: ['severity = info'], equal: [namespace] }
+      - { target_matchers: ['alertname = InfoInhibitor'] }
+      - { source_matchers: ['alertname = EasyShopDown'], target_matchers: ['alertname =~ "EasyShopSlow|EasyShopErrors"'] }
+      - { source_matchers: ['alertname = JenkinsDown'], target_matchers: ['alertname = TargetDown'], equal: [job] }
     receivers:
       - name: "null"
       - name: slack
         slack_configs:
           - api_url_file: /etc/alertmanager/secrets/alertmanager-slack/url
             send_resolved: true
-            title: '{{ if eq .Status "firing" }}Problem{{ else }}Solved{{ end }}: {{ .CommonLabels.alertname }}'
-            text: '{{ range .Alerts }}{{ or .Annotations.summary .Annotations.description }}{{ "\n" }}{{ end }}'
+            color: '{{ if eq .Status "resolved" }}good{{ else if eq .CommonLabels.severity "critical" }}danger{{ else }}warning{{ end }}'
+            title: '{{ template "easyshop.title" . }}'
+            title_link: '{{ template "easyshop.link" . }}'
+            text: '{{ template "easyshop.text" . }}'
+            fields: &fields
+              - { title: Project, value: EasyShop, short: true }
+              - { title: Environment, value: Google Cloud, short: true }
+              - { title: Source, value: '{{ template "easyshop.source" . }}', short: true }
+              - { title: Severity, value: '{{ .CommonLabels.severity }}', short: true }
+              - { title: Time, value: '{{ template "easyshop.time" . }}', short: true }
+      - name: slack-pipeline
+        slack_configs:
+          - api_url_file: /etc/alertmanager/secrets/alertmanager-slack/url
+            send_resolved: false
+            color: '{{ if eq .CommonLabels.severity "critical" }}danger{{ else if eq .CommonLabels.severity "warning" }}warning{{ else }}good{{ end }}'
+            title: '{{ template "easyshop.test" . }}{{ .CommonAnnotations.title }}'
+            title_link: '{{ template "easyshop.link" . }}'
+            text: '{{ .CommonAnnotations.summary }}'
+            fields:
+              - { title: Project, value: EasyShop, short: true }
+              - { title: Environment, value: Google Cloud, short: true }
+              - { title: Source, value: '{{ template "easyshop.source" . }}', short: true }
+              - { title: Severity, value: '{{ .CommonLabels.severity }}', short: true }
+              - { title: Build, value: '{{ .CommonLabels.build }}', short: true }
+              - { title: Commit, value: '{{ .CommonAnnotations.commit }}', short: true }
+              - { title: Time, value: '{{ template "easyshop.time" . }}', short: true }
       # Good news: after a start, after a repair and once a day.
       - name: slack-status
         slack_configs:
           - api_url_file: /etc/alertmanager/secrets/alertmanager-slack/url
             send_resolved: false
             color: good
-            title: '{{ .CommonAnnotations.title }}'
+            title: '{{ template "easyshop.test" . }}{{ .CommonAnnotations.title }}'
+            title_link: '{{ template "easyshop.link" . }}'
             text: '{{ .CommonAnnotations.summary }}'
+            fields: *fields
   alertmanagerSpec:
     image: { registry: europe-west1-docker.pkg.dev, repository: easyshop-gcp-261227/easyshop/alertmanager, tag: v0.35.1-r1, sha: 9e9b1393f36a1b877efc6170261baf603b1bd631e1c8ee01c2d8cae5af7db4e5 }
     # Created by scripts/gcp/set-slack-webhook.sh. Alertmanager does not start without it.

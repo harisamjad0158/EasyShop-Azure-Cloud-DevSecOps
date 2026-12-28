@@ -9,30 +9,44 @@ spec:
         - alert: EasyShopRunning
           expr: min(probe_success{job="easyshop"}) == 1 and on() min(mongodb_up) == 1
           for: 1m
-          labels: { severity: status }
+          labels: { severity: status, source: EasyShop }
           annotations: { title: EasyShop is working, summary: The shop and its database answer }
         - alert: EasyShopDown
           expr: min(probe_success{job="easyshop"}) == 0
           for: 1m
-          labels: { severity: critical }
+          labels: { severity: critical, source: EasyShop }
           annotations: { summary: The shop or its database does not answer }
         - alert: EasyShopSlow
           expr: max(avg_over_time(probe_duration_seconds{job="easyshop"}[5m])) > 2
           for: 5m
-          labels: { severity: warning }
+          labels: { severity: warning, source: EasyShop }
           annotations: { summary: The shop needs more than two seconds to answer }
         - alert: EasyShopErrors
           expr: sum(rate(easyshop_http_requests_total{status=~"5.."}[5m])) / sum(rate(easyshop_http_requests_total[5m])) > 0.05
           for: 5m
-          labels: { severity: critical }
+          labels: { severity: critical, source: EasyShop }
           annotations: { summary: More than 5 % of the requests end with a server error }
         - alert: MongoDBDown
           expr: mongodb_up == 0 or absent(mongodb_up)
           for: 2m
-          labels: { severity: critical }
+          labels: { severity: critical, source: MongoDB }
           annotations: { summary: MongoDB does not answer the exporter }
         - alert: ArgoCDOutOfSync
           expr: argocd_app_info{sync_status!="Synced"} == 1
           for: 15m
-          labels: { severity: warning }
+          labels: { severity: warning, source: Argo CD }
           annotations: { summary: "The cluster differs from Git: {{ $labels.name }}" }
+        - alert: ArgoCDDegraded
+          expr: argocd_app_info{health_status="Degraded"} == 1
+          for: 10m
+          labels: { severity: warning, source: Argo CD }
+          annotations: { summary: "An application is not healthy: {{ $labels.name }}" }
+        - alert: ArgoCDSyncFailed
+          expr: sum by (name) (increase(argocd_app_sync_total{phase=~"Failed|Error"}[10m])) > 0
+          labels: { severity: warning, source: Argo CD }
+          annotations: { summary: "A deployment failed: {{ $labels.name }}" }
+        - alert: JenkinsDown
+          expr: up{job="jenkins"} == 0
+          for: 10m
+          labels: { severity: warning, source: Jenkins }
+          annotations: { summary: Jenkins does not answer }
