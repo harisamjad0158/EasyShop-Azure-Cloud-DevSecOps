@@ -64,14 +64,14 @@ ROWS = [
  ('Quality\nand security', [('lock', 'Gitleaks, first'), ('gauge', 'SonarQube gate'), ('shield', 'Trivy'), ('list', 'SBOM')], ['no secrets', 'gate passed', 'no HIGH']),
  ('Publish', [('ok', 'Approval 1'), ('box', 'Artifact Registry'), ('hash', 'Image digest')], ['push', 'read back']),
  ('GitOps\ndeploy', [('ok', 'Approval 2'), ('sync', 'Argo CD and Git'), ('pods', 'GKE'), ('box', 'Artifact Registry')], ['request sync', 'apply', '<pull digest']),
- ('Customer\nrequest', [('user', 'Authorized user'), ('server', 'Jenkins VM'), ('shop', 'EasyShop'), ('db', 'MongoDB')], ['IAP tunnel', 'HTTP', 'login']),
+ ('Customer\nrequest', [('user', 'Authorized user'), ('server', 'Jenkins VM'), ('shop', 'EasyShop'), ('db', 'MongoDB')], ['IAP tunnel', 'HTTP', 'query']),
  ('Monitor\nand notify', [('bars', 'Grafana'), ('graph', 'Prometheus'), ('bell', 'Alertmanager'), ('chat', 'Slack')], ['queries', 'alerts', 'messages']),
  ('Back up\nand restore', [('disk', 'MongoDB disk'), ('photo', 'Snapshot'), ('disk', 'Temporary disk'), ('same', 'Same counts')], ['snapshot', 'restore test', 'compare']),
 ]
 def text(x, y, s, size, bold=0, fill=INK, anchor='middle'):
     return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{700 if bold else 400}" text-anchor="{anchor}" fill="{fill}">{esc(s)}</text>'
 def sketch():
-    o, moves = [], []
+    o, moves, tops = [], [], []
     for _ in range(420): o.append(f'<circle cx="{rnd.randrange(1080)}" cy="{rnd.randrange(1350)}" r="{rnd.choice([.6,.9,1.3])}" fill="#9d927e" opacity=".{rnd.choice([18,28,38])}"/>')
     for dx, c in ((5, TEAL), (0, INK)): o.append(text(540+dx, 66+dx, 'EasyShop: GCP Cloud DevSecOps', 54, 1, c))
     o.append(text(540, 104, 'From a commit to a monitored release on a private platform', 24))
@@ -79,7 +79,7 @@ def sketch():
         o.append(f'<path d="M{" L".join(f"{x} {y}" for x, y in points)}" fill="none" stroke="#8a949a" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>')
         (a, b), (x, y) = points[-2:]; dx, dy = (x > a) - (x < a), (y > b) - (y < b)
         o.append(line([(x-9*dx-7*dy, y-9*dy-7*dx), (x, y), (x-9*dx+7*dy, y-9*dy+7*dx)], color='#6d787e', width=3))
-        o.append(f'<circle cx="{at[0]}" cy="{at[1]}" r="12" fill="{RED}"/>' + text(at[0], at[1]+5.5, str(n), 16, 1, 'white') + text(at[0], at[1]-18, label, 17))
+        tops.append(f'<circle cx="{at[0]}" cy="{at[1]}" r="12" fill="{RED}"/>' + text(at[0], at[1]+5.5, str(n), 16, 1, 'white')); o.append(text(at[0], at[1]-18, label, 17))
         moves.append(points)
     def node(x, y, icon, label): o.append(f'<g transform="translate({x} {y})">{ICON[icon]()}</g>' + text(x, y+46, label, 20, 1))
     y = 124
@@ -93,11 +93,11 @@ def sketch():
             p = [(xs[k]+36, my), (xs[k+1]-36, my)]
             step(p[::-1] if label[0] == '<' else p, label.lstrip('<'), k+1, ((xs[k]+xs[k+1])//2, my))
         if i == 7:
-            low = y+148; node(306, low, 'shop', 'Shop, MongoDB, GKE'); node(966, low, 'gear', 'Jenkins')
+            low = y+148; node(306, low, 'shop', 'Shop, GKE, data'); node(966, low, 'gear', 'Jenkins')
             step([(342, low), (526, low), (526, my+56)], 'metrics', 4, (430, low)); step([(930, low), (746, low), (746, my+56)], 'result of each run', 5, (842, low))
         y += h+10
     o.append(text(540, 1332, 'Logical workflows, not network routes. No public endpoint. Secret Manager supplies the passwords as files.', 19, 0, '#52656b'))
-    return ''.join(o), moves
+    return ''.join(o), moves, ''.join(tops)
 def fonts(folder, chars):
     from fontTools import subset
     from fontTools.ttLib import TTFont
@@ -110,9 +110,9 @@ def fonts(folder, chars):
 def sketchnote(folder):
     import resvg_py
     from PIL import Image, ImageDraw
-    body, moves = sketch(); css, ttf = fonts(folder, ''.join(re.findall(r'>([^<]+)<', body)) + '&')
+    body, moves, tops = sketch(); css, ttf = fonts(folder, ''.join(re.findall(r'>([^<]+)<', body+tops)) + '&')
     family = TTName(ttf[0]); label = 'Nine logical workflows of EasyShop, from provisioning to backup'
-    head = lambda extra='': f'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-label="{label}" font-family="Sketch, {family}, cursive"><style>{css}</style><rect width="1080" height="1350" fill="#faf6e9"/>{body}{extra}</svg>'
+    head = lambda extra='': f'<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-label="{label}" font-family="Sketch, {family}, cursive"><style>{css}</style><rect width="1080" height="1350" fill="#faf6e9"/>{body}{extra}{tops}</svg>'
     put(IMG+'architecture-sketchnote.svg', head())
     phase = lambda k, m: (k*.37 % 1 + m/2) % 1
     dots = ''.join(f'<circle class="dot" r="6" fill="{ORANGE}" stroke="{INK}" stroke-width="1.2"><animateMotion dur="4s" begin="-{phase(k,m)*4:.2f}s" repeatCount="indefinite" path="M{" L".join(f"{x} {y}" for x, y in p)}"/></circle>' for k, p in enumerate(moves) for m in (0, 1))
@@ -125,13 +125,15 @@ def sketchnote(folder):
             if left <= n: return a+(c-a)*left/n, b+(d-b)*left/n
             left -= n
         return p[-1]
+    spots = [tuple(map(int, c)) for c in re.findall(r'cx="(\d+)" cy="(\d+)" r="12"', tops)]; disc = Image.new('L', (104, 104)); ImageDraw.Draw(disc).ellipse((4, 4, 99, 99), 255); disc = disc.resize((26, 26), Image.LANCZOS)
     frames = []
     for i in range(50): # 50 frames of 80 ms are four seconds
         f = base.copy()
         for k, p in enumerate(moves):
             for m in (0, 1): x, y = where(p, (i/50+phase(k, m)) % 1); f.paste(dot, (round(x)-8, round(y)-8), dot)
+        for x, y in spots: f.paste(base.crop((x-13, y-13, x+13, y+13)), (x-13, y-13), disc)
         frames.append(f)
-    pal = frames[0].quantize(96, dither=Image.Dither.NONE); frames = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in frames]
+    pal = frames[0].quantize(64, dither=Image.Dither.NONE); frames = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in frames]
     frames[0].save(IMG+'architecture-animated.gif', save_all=True, append_images=frames[1:], duration=80, loop=0, optimize=True, disposal=1)
 def TTName(path):
     from fontTools.ttLib import TTFont
@@ -161,7 +163,7 @@ def diagram(name, title, sub, h, zones, boxes, flows, keys):
         o.append(f'<path class="f" stroke="{c.rstrip("-")}" d="{d}"{dash}/><circle class="n" cx="{at[0]}" cy="{at[1]}" r="12"/><text class="k" x="{at[0]}" y="{at[1]+5}">{i}</text>')
     put(IMG+name+'.svg', '\n'.join(o)+'\n'+legend(keys, h-16)+'\n</svg>\n')
 def detailed():
-    diagram('gcp-infrastructure', 'Infrastructure as code', 'Two Terraform roots. An arrow means: is needed by.', 590,
+    diagram('gcp-infrastructure', 'Infrastructure as code', 'Two Terraform roots. An arrow means: is used by.', 590,
      [(30, 90, 320, 440, G, 'Root 1: bootstrap, local state'), (390, 90, 1070, 440, B, 'Root 2: environments/dev, state in the bucket')],
      [(50, 140, 280, 'Project', 'no default network'), (50, 270, 280, 'Google APIs', '13 services'), (50, 400, 280, 'State bucket', 'versions, no public access'),
       (410, 140, 230, 'VPC and subnet', 'ranges for pods, services'), (675, 140, 230, 'Cloud NAT', 'outgoing traffic only'), (940, 140, 230, 'Firewall', 'SSH, metrics, portals'), (1205, 140, 235, 'IAP and OS Login', 'one operator'),
@@ -169,7 +171,7 @@ def detailed():
       (410, 400, 230, 'Secret Manager', 'five secrets, no values'), (675, 400, 230, 'Artifact Registry', 'tags cannot change'), (940, 400, 230, 'Snapshot schedule', 'daily, seven days'), (1205, 400, 235, 'Budget alert', 'mail only, no limit')],
      [(G, 'M190 210V268', (190, 238)), (G, 'M190 340V398', (190, 368)), (B, 'M330 435H388', (358, 435)), (B, 'M640 175H673', (656, 156)), (B, 'M525 210V268', (525, 238)), (B, 'M640 305H673', (656, 286)), (T, 'M525 340V398', (525, 368)), (B, 'M1055 210V268', (1055, 238)), (T, 'M1205 305H1172', (1188, 286)), (T, 'M1322 210V228H1110V268', (1220, 228))],
      [(G, 'bootstrap, run once'), (B, 'network, compute, state'), (T, 'identity and access')])
-    diagram('gcp-kubernetes', 'Kubernetes workloads', 'One zonal cluster, one node. All workloads run without root and with a read-only file system.', 850,
+    diagram('gcp-kubernetes', 'Kubernetes workloads', 'One zonal cluster, one node. The shop and the database run without root and with a read-only file system.', 850,
      [(20, 90, 1450, 590, G, 'GKE cluster easyshop, private nodes'), (40, 130, 960, 530, T, 'Namespace easyshop-gcp: Pod Security "restricted", traffic closed by default, quota of 8 pods'), (1020, 130, 430, 230, B, 'Namespace argocd'), (1020, 380, 430, 280, G, 'Namespace monitoring')],
      [(60, 180, 250, 'Service app', 'ClusterIP, port 3000'), (370, 180, 270, 'Deployment app', '2 pods, one replaced at a time'), (710, 180, 270, 'StatefulSet mongodb', '1 pod, headless Service :27017'),
       (60, 300, 250, 'PodDisruptionBudget', 'one shop pod stays'), (370, 300, 270, 'HorizontalPodAutoscaler', '2 to 3 pods, 600m CPU'), (710, 300, 270, 'Claim data-mongodb-0', '10 GB, one writer'),
@@ -187,7 +189,7 @@ def detailed():
       (320, 360, 270, 'Session', 'signed cookie, 30 days'), (650, 360, 270, 'Privacy functions', 'export, deletion, not live yet', A+'-'), (320, 470, 270, 'Metrics', 'port 9464, Prometheus only'), (650, 470, 270, 'Secret files', 'signing key, database address'),
       (1030, 140, 200, 'products', '516, with stock'), (1240, 140, 200, 'carts', 'one for each account'), (1030, 270, 200, 'users', 'bcrypt hash, wishlist'), (1240, 270, 200, 'orders', 'items, address, state'),
       (1030, 475, 200, 'Google sign-in', 'local stand-in tested', A+'-'), (1240, 475, 200, 'PayPal', 'local stand-in tested', A+'-')],
-     [(B, 'M230 270H260V175H318', (260, 215)), (B, 'M230 295H318', (274, 295)), (T, 'M590 285H648', (619, 285)), (T, 'M455 320V358', (485, 339)), (T, 'M590 175H648', (619, 175)), (T, 'M920 175H1008', (965, 175)), (T, 'M920 285H1008', (965, 285)), (A+'-', 'M920 505H1008', (965, 505))],
+     [(B, 'M230 270H260V175H318', (260, 215)), (B, 'M230 295H318', (274, 295)), (T, 'M590 285H648', (619, 285)), (T, 'M455 320V358', (485, 339)), (T, 'M590 175H648', (619, 175)), (T, 'M920 175H1008', (965, 175)), (T, 'M920 285H1008', (965, 285)), (A+'-', 'M950 505H1008', (979, 484))],
      [(B, 'HTTP through the tunnel'), (T, 'inside the pod, and MongoDB protocol with login'), (A+'-', 'not live on Google Cloud')])
     diagram('gcp-access', 'Service access', 'Two ways in, both with Google login and IAM. The browser only opens addresses on 127.0.0.1.', 590,
      [(30, 90, 290, 440, G, 'Operator or Cloud Shell'), (380, 90, 290, 440, A, 'Google identity check'), (730, 90, 290, 440, B, 'Jenkins VM'), (1080, 90, 380, 440, T, 'GKE cluster')],
