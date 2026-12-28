@@ -1,6 +1,7 @@
 # Security report
 
-State on 27 December 2026. Diagram: [network and access](../images/gcp-network.svg).
+State on 28 December 2026. Diagram: [network and access](../images/gcp-network.svg).
+More: [web and API security](web-security.md), [data protection](data-protection.md).
 
 ## Scans
 
@@ -12,27 +13,18 @@ State on 27 December 2026. Diagram: [network and access](../images/gcp-network.s
 | Trivy, `deploy/` and `monitoring/` | 0 HIGH, 0 CRITICAL |
 | Trivy, Terraform | 1 HIGH, explained below; 1 MEDIUM and 5 LOW |
 | SonarQube | 0 open bugs, vulnerabilities and code smells |
+| OWASP ZAP, isolated copy | 0 HIGH in the completed scan, 3 kinds of MEDIUM |
 
-The pipeline runs all of them except the Terraform scan, and stops at the first finding.
+The pipeline runs all of them except the Terraform scan and ZAP, and stops at the first finding.
 
-**The HIGH finding in Terraform (GCP-0061)** asks for a list of networks that may reach the cluster's IP endpoint. This
+**The HIGH finding in Terraform (GCP-0061)** asks for a list of networks that may reach the cluster's IP endpoint. That endpoint is switched off in `gke.tf`. This
 cluster is used through its DNS endpoint, where Google checks login and IAM for every request.
 
-## Open findings
+## Monitoring images
 
-The images of the monitoring tools come from their publishers. They are private and not part of the publication gate:
-
-| Image | HIGH | CRITICAL |
-| --- | --- | --- |
-| Grafana 13.4.1 | 85 | 0 |
-| Alertmanager 0.35.1 | 14 | 0 |
-| Prometheus 3.17.0 | 12 | 0 |
-| MongoDB exporter 0.56.0 | 7 | 0 |
-| Blackbox exporter 0.30.0 | 6 | 0 |
-| Node exporter 1.13.1 | 6 | 0 |
-| Operator, config reloader, sidecar, kube-state-metrics | 0 | 0 |
-
-Fixed versions of the affected libraries exist, so update the charts when the publishers release new images.
+The publishers' images had 130 HIGH findings. Since 28 December 2026 the cluster runs images that were rebuilt with fixed
+libraries and are pinned by digest. `scripts/gcp/build-monitoring-images.sh` publishes them only when all have 0 HIGH and
+0 CRITICAL findings. Run it again regularly, because new findings appear over time.
 
 ## Access
 
@@ -54,4 +46,4 @@ without the right label gets no connection. Argo CD refuses a destination outsid
 - One person approves both pipeline steps. A team should split them.
 - The portal passwords are created at setup and do not expire. Change them in each portal.
 - Disks use Google's encryption keys, not your own.
-- No penetration test was done.
+- No manual penetration test was done.

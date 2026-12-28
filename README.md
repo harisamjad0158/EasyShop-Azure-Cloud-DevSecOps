@@ -207,7 +207,7 @@ npm run test:live   # API and browser tests on an isolated copy, port 3301
 | Gitleaks and Trivy | 0 secrets, 0 HIGH, 0 CRITICAL | Jenkins on Google Cloud, 27 December 2026 |
 | Register, sign in, cart, order, cancel | 11 of 11 passed | GKE, 27 December 2026 |
 | 150 users at once | 9,795 requests, 0 failed, about 54 a second | GKE, 27 December 2026 |
-| Browser and accessibility tests | 78 passed | local copy, 26 December 2026. Not run on GKE |
+| Browser and accessibility tests | 78 passed | isolated copy with the image from GKE, 28 December 2026 |
 
 More in the [test report](docs/gcp/testing.md).
 
@@ -218,11 +218,12 @@ More in the [test report](docs/gcp/testing.md).
 - Containers run without root and with a read-only file system. Network rules close everything that is not needed.
 - Images are hardened, scanned and pinned by digest.
 
-Details and open findings: [security report](docs/gcp/security.md).
+Details and open findings: [security report](docs/gcp/security.md), [web and API security](docs/gcp/web-security.md),
+[data protection](docs/gcp/data-protection.md).
 
 Known limits: one node and one MongoDB member, so an outage of the node stops the shop. Login throttling counts per pod.
-Unpaid PayPal orders hold stock until they are cancelled. 13 grocery products have no image. The images of the
-monitoring tools come from their publishers and still have HIGH findings.
+Unpaid PayPal orders hold stock until they are cancelled. 13 grocery products have no image. The shop has no privacy
+notice, account deletion or data export yet, so use test data only.
 
 ## Cost
 

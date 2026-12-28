@@ -46,8 +46,8 @@ needs a second node. In the fifth test Kubernetes restarted a busy pod after slo
 
 ## Not tested
 
-- Browser tests on the cluster. They passed on the local copy on 26 December 2026 (78 tests) and must not run against the
-  real shop database.
+- Browser tests on the cluster. They must not run against the real shop database. All 78 passed on 28 December 2026 in an
+  isolated copy with the same image that runs on GKE.
 - Google sign-in and PayPal with real accounts.
 - The public address with HTTPS, which is not deployed.
 - Replacing the live database disk with a snapshot.
