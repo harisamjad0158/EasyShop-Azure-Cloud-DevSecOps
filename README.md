@@ -2,7 +2,7 @@
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/) [![Node.js](https://img.shields.io/badge/Node.js-24-green?logo=node.js)](https://nodejs.org/) [![MongoDB](https://img.shields.io/badge/MongoDB-8.0-green?logo=mongodb)](https://www.mongodb.com/) [![Google Cloud](https://img.shields.io/badge/Google_Cloud-GKE-4285F4?logo=googlecloud&logoColor=white)](docs/gcp/README.md) [![Jenkins](https://img.shields.io/badge/CI%2FCD-Jenkins-D24939?logo=jenkins)](Jenkinsfile.gcp) [![GitOps](https://img.shields.io/badge/GitOps-Argo_CD-EF7B4D?logo=argo)](deploy/gitops/gcp/) [![MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-<p align="center"><img width="239" alt="EasyShop logo" src="https://github.com/user-attachments/assets/90645bf6-21bc-476e-a680-0ba35f815b26" /> <img width="180" alt="EasyShop emblem" src="https://github.com/user-attachments/assets/4d210f22-f690-4e58-88d0-623119fdcb18" /></p>
+
 
 EasyShop is a full-stack e-commerce application with 516 products across nine departments. The project demonstrates a reproducible cloud delivery lifecycle: infrastructure provisioning, automated build and testing, security gates, immutable artifact publication, GitOps deployment, observability and database recovery. It supports a local Docker environment and a private Google Kubernetes Engine (GKE) environment.
 
