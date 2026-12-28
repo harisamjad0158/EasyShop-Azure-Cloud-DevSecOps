@@ -1,4 +1,4 @@
-<p align="center"><img width="110" alt="EasyShop logo" src="public/logo.svg" /></p>
+<p align="center"><img width="96" alt="EasyShop logo" src="src/app/icon.svg" /></p>
 
 <h1 align="center">EasyShop — End-to-End GCP Cloud DevSecOps Platform</h1>
 
