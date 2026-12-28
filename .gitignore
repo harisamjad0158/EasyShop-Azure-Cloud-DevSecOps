@@ -97,7 +97,6 @@ terra-key.pub
 terra-key
 
 # local tools and sensitive reports
-.claude/
 reports/
 
 # Terraform state, plans and values

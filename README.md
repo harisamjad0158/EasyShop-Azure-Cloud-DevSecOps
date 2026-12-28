@@ -49,8 +49,8 @@ GitOps deployment to Kubernetes, monitoring and backups. It runs on your own com
 You need Git, Node.js 24 and Docker Desktop with Linux containers.
 
 ```powershell
-git clone https://github.com/harisamjad0158/EasyShop-Azure-Cloud-DevSecOps.git
-cd EasyShop-Azure-Cloud-DevSecOps
+git clone https://github.com/harisamjad0158/EasyShop-GCP-Cloud-DevSecOps.git
+cd EasyShop-GCP-Cloud-DevSecOps
 npm ci
 npm run setup
 docker compose up -d --build --wait
@@ -74,8 +74,8 @@ The platform already exists. For daily use, open [Cloud Shell](https://shell.clo
 with the project's Google account:
 
 ```bash
-git clone -b feature/gcp-deployment https://github.com/harisamjad0158/EasyShop-Azure-Cloud-DevSecOps.git  # first time only
-cd EasyShop-Azure-Cloud-DevSecOps
+git clone https://github.com/harisamjad0158/EasyShop-GCP-Cloud-DevSecOps.git  # first time only
+cd EasyShop-GCP-Cloud-DevSecOps
 
 bash scripts/gcp/platform.sh resume      # starts both machines, about five minutes
 bash scripts/gcp/platform.sh passwords   # saves the portal passwords in your home directory
@@ -83,6 +83,9 @@ bash scripts/gcp/platform.sh open        # opens all tunnels, keep it running
 bash scripts/gcp/platform.sh status      # in a second tab: machines, applications, pods
 bash scripts/gcp/platform.sh pause       # stops both machines, keeps all data
 ```
+
+Argo CD and Jenkins deploy from the branch `feature/gcp-deployment` of the repository EasyShop-Azure-Cloud-DevSecOps, which holds
+the same files.
 
 In Cloud Shell, open a portal with **Web preview > Change port** and a port from the table below. On your own computer
 with `gcloud` and `kubectl`, use the 127.0.0.1 addresses.
