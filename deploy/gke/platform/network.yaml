@@ -80,8 +80,17 @@ spec:
   podSelector: { matchLabels: { app.kubernetes.io/name: app } }
   policyTypes: [Ingress]
   ingress:
+    # The operator's SSH tunnel through the Jenkins VM.
+    - from: [{ ipBlock: { cidr: 10.20.0.2/32 } }]
+      ports:
+        - { port: 3000, protocol: TCP }
     - from:
         - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: monitoring } }
           podSelector: { matchLabels: { app.kubernetes.io/name: prometheus-blackbox-exporter } }
       ports:
         - { port: 3000, protocol: TCP }
+    - from:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: monitoring } }
+          podSelector: { matchLabels: { app.kubernetes.io/name: prometheus } }
+      ports:
+        - { port: 9464, protocol: TCP }

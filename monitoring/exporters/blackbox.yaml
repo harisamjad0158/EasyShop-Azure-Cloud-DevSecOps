@@ -1,2 +1,3 @@
 fullnameOverride: blackbox
+image: { registry: europe-west1-docker.pkg.dev, repository: easyshop-gcp-261227/easyshop/blackbox-exporter, tag: v0.30.0-r1, digest: "sha256:f093c428c47bac5ad417193920969dbc82d8f25884b0662c4f5629601a60268b" }
 resources: { requests: { cpu: 10m, memory: 24Mi }, limits: { memory: 64Mi } }

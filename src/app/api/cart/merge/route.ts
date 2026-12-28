@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { apiError } from '@/lib/api/errors';
+import { requireAccount } from '@/lib/auth/account';
 import { requireAuth } from '@/lib/auth/utils';
 import { handleCartError } from '@/lib/commerce/cart-service';
 import { quoteItems, quoteSchema } from '@/lib/commerce/quote';
@@ -19,6 +20,7 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) return apiError('Invalid cart payload', 400);
 
     await dbConnect();
+    await requireAccount(auth.userId);
     const cart = (await Cart.findOne({ user: auth.userId })) ?? new Cart({ user: auth.userId, items: [], total: 0 });
     const combined = new Map(
       cart.items.map((item) => [item.product, { productId: item.product, quantity: item.quantity, size: item.size, color: item.color }]),

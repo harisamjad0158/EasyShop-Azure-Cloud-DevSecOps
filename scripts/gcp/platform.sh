@@ -4,6 +4,7 @@
 #   bash scripts/gcp/platform.sh status      machines, pods, Argo CD applications and active alerts
 #   bash scripts/gcp/platform.sh passwords   saves the portal passwords in your home directory
 #   bash scripts/gcp/platform.sh sync [app]  brings Argo CD applications to the state in Git (default: monitoring)
+#   bash scripts/gcp/platform.sh address     allows sign-in and orders from this Cloud Shell's web preview
 #   bash scripts/gcp/platform.sh pause       stops both machines; all data stays
 #   bash scripts/gcp/platform.sh resume      starts them again
 set -euo pipefail
@@ -11,37 +12,63 @@ project=${PROJECT:-easyshop-gcp-261227} zone=${ZONE:-europe-west1-b}
 gc() { gcloud --project "$project" "$@"; }
 login() { gc container clusters get-credentials easyshop --zone "$zone" --dns-endpoint >/dev/null 2>&1; }
 
+# Sends a message to Slack through Alertmanager: notify <name> <title> <text>
+notify() {
+  local ip
+  ip=$(kubectl -n monitoring get endpoints prom-alertmanager -o jsonpath='{.subsets[0].addresses[0].ip}' 2>/dev/null)
+  printf '[{"labels":{"alertname":"%s","severity":"status"},"annotations":{"title":"%s","summary":"%s"}}]' "$1" "$2" "$3" |
+    gc compute ssh easyshop-jenkins --zone "$zone" --tunnel-through-iap --quiet --command \
+      "curl -fsS -m 10 -H 'content-type: application/json' --data-binary @- http://$ip:9093/api/v2/alerts" 2>/dev/null
+}
+
 case "${1:-}" in
 open)
   login
   trap 'trap - EXIT INT TERM; kill 0' EXIT INT TERM
   keep() { while :; do "$@" >/dev/null 2>&1 || true; sleep 3; done; }
-  # kubectl port-forward can freeze when a browser drops connections. Restart it when the page stops answering.
-  forward() { # namespace service ports [scheme]
-    local url=${4:-http}://127.0.0.1:${3%%:*}/ pid misses
+  # Google's tunnel is slow without NumPy (https://cloud.google.com/iap/docs/using-tcp-forwarding).
+  python=$(gcloud info --format='value(basic.python_location)' 2>/dev/null)
+  "$python" -c 'import numpy' 2>/dev/null || "$python" -m pip install --user --break-system-packages -q numpy >/dev/null 2>&1 || true
+  export CLOUDSDK_PYTHON_SITEPACKAGES=1
+  # One SSH connection through the Jenkins VM carries all portals. "kubectl port-forward" is not used, because it
+  # often stops in the middle of a large page. Pods get a new address when they restart, so compare every few seconds.
+  portals() {
+    local list port ns svc target ips changed pid='' args
+    declare -A now
+    list='3400 easyshop-gcp app 3000
+8443 argocd argocd-server 8080
+3000 monitoring grafana 3000
+9090 monitoring prom-prometheus 9090
+9093 monitoring prom-alertmanager 9093'
     while :; do
-      kubectl -n "$1" port-forward "svc/$2" "$3" >/dev/null 2>&1 &
-      pid=$! misses=0
+      changed='' args=()
+      while read -r port ns svc target; do
+        ips=$(kubectl -n "$ns" get endpoints "$svc" -o jsonpath='{.subsets[*].addresses[*].ip}' 2>/dev/null </dev/null || true)
+        if [ -n "$ips" ] && [[ " $ips " != *" ${now[$port]:-none} "* ]]; then
+          now[$port]=${ips%% *} changed=yes
+        fi
+        [ -z "${now[$port]:-}" ] || args+=(-L "127.0.0.1:$port:${now[$port]}:$target")
+      done <<<"$list"
+      if [ -n "$changed" ] || ! kill -0 "$pid" 2>/dev/null; then
+        [ -z "$pid" ] || { pkill -P "$pid"; kill "$pid"; wait "$pid"; } 2>/dev/null || true
+        gcloud --project "$project" compute ssh easyshop-jenkins --zone "$zone" --tunnel-through-iap --quiet -- \
+          -N -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -L 127.0.0.1:8080:127.0.0.1:8080 -L 127.0.0.1:9000:127.0.0.1:9000 \
+          "${args[@]}" >/dev/null 2>&1 &
+        pid=$!
+      fi
       sleep 5
-      while kill -0 "$pid" 2>/dev/null && [ "$misses" -lt 2 ]; do
-        if curl -skm 8 -o /dev/null "$url"; then misses=0; sleep 10; else misses=$((misses + 1)); sleep 1; fi
-      done
-      kill -9 "$pid" 2>/dev/null || true
-      wait "$pid" 2>/dev/null || true
     done
   }
-  forward easyshop-gcp app 3400:3000 &
-  forward argocd argocd-server 8443:443 https &
-  forward monitoring grafana 3000:80 &
-  forward monitoring prom-prometheus 9090:9090 &
-  forward monitoring prom-alertmanager 9093:9093 &
-  keep gcloud --project "$project" compute ssh easyshop-jenkins --zone "$zone" --tunnel-through-iap --quiet -- \
-    -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 127.0.0.1:8080:127.0.0.1:8080 -L 127.0.0.1:9000:127.0.0.1:9000 &
+  portals &
+  # Cloud Shell's web preview needs plain HTTP, and Argo CD speaks only HTTPS.
+  cert=$(mktemp)
+  kubectl -n argocd get secret argocd-secret -o jsonpath='{.data.tls\.crt}' | base64 -d > "$cert"
+  keep python3 "$(dirname "$0")/argocd-preview.py" "$cert" &
   cat <<'T'
 EasyShop      http://127.0.0.1:3400
 Jenkins       http://127.0.0.1:8080    user admin
 SonarQube     http://127.0.0.1:9000    user admin
-Argo CD       https://127.0.0.1:8443   user admin
+Argo CD       https://127.0.0.1:8443   user admin; in Cloud Shell use port 8081
 Grafana       http://127.0.0.1:3000    readable without login
 Prometheus    http://127.0.0.1:9090
 Alertmanager  http://127.0.0.1:9093
@@ -71,7 +98,7 @@ sync)
     kubectl -n argocd annotate application "$app" argocd.argoproj.io/refresh=hard --overwrite >/dev/null; sleep 6
     before=$(state "$app" startedAt)
     # The operator's resource definitions are too large for the normal way of applying them.
-    kubectl -n argocd patch application "$app" --type merge -p '{"operation":{"sync":{"syncOptions":["CreateNamespace=true","ServerSideApply=true"]}}}' >/dev/null
+    kubectl -n argocd patch application "$app" --type merge -p '{"operation":{"sync":{"syncOptions":["CreateNamespace=true","ServerSideApply=true","RespectIgnoreDifferences=true"]}}}' >/dev/null
     phase=Running
     for _ in $(seq 100); do
       sleep 3
@@ -83,7 +110,20 @@ sync)
     [ "$phase" = Succeeded ] || { state "$app" message; echo; exit 1; }
   done
   ;;
+address)
+  [ -n "${WEB_HOST:-}" ] || { echo 'Only needed in Cloud Shell. On your own computer http://127.0.0.1:3400 already works.' >&2; exit 1; }
+  login
+  # The shop refuses orders and sign-ins that come from an address it does not know. This address is personal, so it is
+  # kept in the Argo CD application and not in Git.
+  kubectl -n argocd patch application easyshop-app --type merge -p "$(jq -n --arg url "https://3400-$WEB_HOST" '{spec:{source:{kustomize:{patches:[{
+    target:{kind:"Deployment",name:"app"},
+    patch:([{op:"replace",path:"/spec/template/spec/containers/0/env/0/value",value:$url}]|tojson)}]}}}}')" >/dev/null
+  bash "$0" sync easyshop-app
+  kubectl -n easyshop-gcp rollout status deployment/app --timeout=5m
+  ;;
 pause)
+  login
+  notify EasyShopPaused 'EasyShop is paused' 'Switched off on purpose. Slack stays silent until it is resumed.' && sleep 20 || echo 'Slack was not told.' >&2
   gc container clusters resize easyshop --node-pool main --num-nodes 0 --zone "$zone" --quiet
   gc compute instances stop easyshop-jenkins --zone "$zone"
   ;;
@@ -94,5 +134,5 @@ resume)
   kubectl -n easyshop-gcp rollout status statefulset/mongodb --timeout=10m
   kubectl -n easyshop-gcp rollout status deployment/app --timeout=10m
   ;;
-*) sed -n '2,8p' "$0"; exit 1 ;;
+*) sed -n '2,9p' "$0"; exit 1 ;;
 esac

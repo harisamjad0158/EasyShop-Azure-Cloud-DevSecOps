@@ -37,8 +37,9 @@ GitOps deployment to Kubernetes, monitoring and backups. It runs on your own com
 | Google Cloud infrastructure with Terraform | Deployed: private network, GKE, Jenkins VM, registry, secrets, budget alert |
 | Jenkins pipeline with SonarQube, Gitleaks, Trivy and SBOM | Works, including both approvals |
 | Argo CD, MongoDB and shop on GKE | Deployed and tested |
-| Prometheus, Grafana, Alertmanager | Deployed; the shop-down alert was tested |
-| Backup and restore | Tested by hand; there is no schedule yet |
+| Prometheus, Grafana, Alertmanager, Slack | Deployed; the shop-down alert was tested up to Slack |
+| Autoscaling | Two to three shop pods, tested under load. More needs a second node |
+| Backup and restore | Daily snapshots, kept for seven days; restore tested |
 | Public address with HTTPS | Not deployed on purpose. The manifests in `deploy/gke/public` need a domain |
 | Google sign-in and PayPal | Built in, but never tested with real credentials |
 | Azure | `Jenkinsfile` publishes to Azure Container Registry. An Azure deployment is not part of this branch |
@@ -97,7 +98,7 @@ Nothing has a public IP address. The addresses work while `platform.sh open` is 
 | EasyShop on Google Cloud | http://127.0.0.1:3400 | your shop account | GKE, `svc/app` port 3000 |
 | Jenkins | http://127.0.0.1:8080 | `admin`, `~/jenkins-password` | Jenkins VM |
 | SonarQube | http://127.0.0.1:9000 | `admin`, `~/sonarqube-password` | Jenkins VM |
-| Argo CD | https://127.0.0.1:8443 | `admin`, `~/argocd-password` | GKE, `svc/argocd-server` |
+| Argo CD | https://127.0.0.1:8443, in Cloud Shell port 8081 | `admin`, `~/argocd-password` | GKE, `svc/argocd-server` |
 | Grafana | http://127.0.0.1:3000 | none to read; `admin`, `~/grafana-password` to edit | GKE, `svc/grafana` |
 | Prometheus | http://127.0.0.1:9090 | none | GKE, `svc/prom-prometheus` |
 | Alertmanager | http://127.0.0.1:9093 | none | GKE, `svc/prom-alertmanager` |
@@ -114,6 +115,8 @@ to the pod range only.
 
 ## Pipeline
 
+![Pipeline](docs/images/gcp-pipeline.svg)
+
 [`Jenkinsfile.gcp`](Jenkinsfile.gcp) runs in the job **EasyShop-GCP-CI**. Without `PUBLISH_IMAGE` it stops after the checks.
 
 | Step | Fails when |
@@ -121,7 +124,7 @@ to the pod range only.
 | Secret scan (Gitleaks) | any secret is found in the files or the history |
 | Build, unit tests, live tests | a build or a test fails |
 | SonarQube quality gate | reliability, security or review rating is below A, or coverage is under 60 % |
-| Trivy and SBOM | an image has a HIGH or CRITICAL finding, with or without a fix |
+| Trivy and SBOM | the image, the packages or the manifests have a HIGH or CRITICAL finding, with or without a fix |
 | Publication approval | nobody approves |
 | Push by digest, manifest check | the registry digest differs from the tested image |
 | Deployment approval, Argo CD, verification | nobody approves, the sync fails or the shop does not answer |
@@ -137,13 +140,18 @@ The **EasyShop** dashboard is Grafana's start page. It is a file in Git:
 
 | Alert | Fires when |
 | --- | --- |
+| EasyShopRunning | good news: the shop and its database answer |
 | EasyShopDown | the shop or its database does not answer for one minute |
 | EasyShopSlow | a page needs more than two seconds for five minutes |
+| EasyShopErrors | more than 5 % of the requests end with a server error for five minutes |
 | MongoDBDown | the exporter cannot reach MongoDB for two minutes |
 | ArgoCDOutOfSync | the cluster differs from Git for 15 minutes |
 
-Alerts appear in Grafana and Alertmanager. No e-mail or chat receiver is configured. The shop has no request metrics of
-its own, so response times come from a check inside the cluster every 30 seconds.
+Slack says "EasyShop is working" after a start, after a repair and once a day, and "EasyShop is paused" before a pause.
+Alerts with severity warning or critical go to Slack, and again when they are solved. All alerts appear in Grafana and
+Alertmanager. The channel is #easyshop-alerts. To connect a Slack channel, create an incoming webhook for it and run `bash scripts/gcp/set-slack-webhook.sh`.
+The address is stored only in the cluster. The shop pods count their requests, errors and response times, and a check
+inside the cluster opens the home page every 30 seconds.
 
 ## Repository layout
 
@@ -198,7 +206,10 @@ npm run test:live   # API and browser tests on an isolated copy, port 3301
 | SonarQube | gate passed, 61.1 % coverage, 0 bugs, 0 vulnerabilities | Jenkins on Google Cloud, 27 December 2026 |
 | Gitleaks and Trivy | 0 secrets, 0 HIGH, 0 CRITICAL | Jenkins on Google Cloud, 27 December 2026 |
 | Register, sign in, cart, order, cancel | 11 of 11 passed | GKE, 27 December 2026 |
-| Browser and accessibility tests | 78 passed | local copy, 26 December 2026. Not run on GKE |
+| 150 users at once | 9,795 requests, 0 failed, about 54 a second | GKE, 27 December 2026 |
+| Browser and accessibility tests | 83 passed | isolated copy with its own database, 28 December 2026 |
+
+More in the [test report](docs/gcp/testing.md).
 
 ## Security
 
@@ -207,9 +218,12 @@ npm run test:live   # API and browser tests on an isolated copy, port 3301
 - Containers run without root and with a read-only file system. Network rules close everything that is not needed.
 - Images are hardened, scanned and pinned by digest.
 
+Details and open findings: [security report](docs/gcp/security.md), [web and API security](docs/gcp/web-security.md),
+[data protection](docs/gcp/data-protection.md).
+
 Known limits: one node and one MongoDB member, so an outage of the node stops the shop. Login throttling counts per pod.
-Unpaid PayPal orders hold stock until they are cancelled. 13 grocery products have no image. The images of the
-monitoring tools come from their publishers and are not scanned by the pipeline.
+Unpaid PayPal orders hold stock until they are cancelled. 13 grocery products have no image. Use invented
+data only: the legal details of an operator are missing.
 
 ## Cost
 
@@ -217,11 +231,15 @@ About €0.27 an hour while both machines run: about €213 a month without a br
 and the registry cost about €0.30 a day. These are list prices without VAT, with the GKE credit for one zonal cluster.
 A budget alert is set at €100.
 
+From Windows, `powershell -ExecutionPolicy Bypass -File scripts\gcp\platform.ps1 pause` (or `resume`, `status`) does the same as
+`platform.sh`.
+
 ## Troubleshooting
 
 | Problem | Solution |
 | --- | --- |
 | A portal does not open | Keep `platform.sh open` running. After `resume`, wait until `platform.sh status` shows all pods as Running |
+| Sign-in or an order fails with "Invalid request origin" | The shop does not know the address of your Cloud Shell. Run `bash scripts/gcp/platform.sh address` once |
 | "Couldn't connect to a server on port ..." in Cloud Shell | The tunnel is closed. Start `platform.sh open` again |
 | Argo CD shows OutOfSync | The cluster differs from Git. `bash scripts/gcp/platform.sh sync easyshop-app` restores the Git state |
 | Shop does not start with Docker | `docker compose logs --tail 100 mongodb-init migration app` |

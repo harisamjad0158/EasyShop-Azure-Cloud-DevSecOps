@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1490 720" role="img" aria-label="Network and access" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker><style>.bg{fill:#101827}.zone{fill:#0b1220;stroke-width:1.5}.box{fill:#1e293b;stroke:#64748b;stroke-width:1.2}.h{fill:#f1f5f9;font-size:17px;font-weight:600}.s{fill:#cbd5e1;font-size:14px}.z{font-size:16px;font-weight:600}.f{fill:none;stroke-width:2;marker-end:url(#a)}.c text{text-anchor:middle}.n{fill:#f1f5f9}.k{fill:#101827;font-size:14px;font-weight:700;text-anchor:middle}</style></defs>
+<rect class="bg" width="1490" height="720"/><text x="30" y="44" class="h" style="font-size:24px">Network and access</text><text x="30" y="68" class="s">Nothing is reachable from the internet. Every arrow is an allowed connection; everything else is refused.</text>
+<rect class="zone" x="330" y="90" width="1130" height="600" rx="8" stroke="#38bdf8"/><text x="346" y="116" class="z" fill="#38bdf8">Private network, no public address</text>
+<rect class="zone" x="350" y="130" width="330" height="240" rx="8" stroke="#cbd5e1"/><text x="366" y="156" class="z" fill="#cbd5e1">Jenkins VM, 10.20.0.0/24</text>
+<rect class="zone" x="740" y="130" width="700" height="540" rx="8" stroke="#cbd5e1"/><text x="756" y="156" class="z" fill="#cbd5e1">GKE cluster, pods 10.24.0.0/16</text>
+<rect class="zone" x="760" y="170" width="660" height="240" rx="8" stroke="#34d399"/><text x="776" y="196" class="z" fill="#34d399">Namespace easyshop-gcp, closed by default</text>
+<rect class="zone" x="760" y="440" width="660" height="210" rx="8" stroke="#c4b5fd"/><text x="776" y="466" class="z" fill="#c4b5fd">Namespace monitoring</text>
+<g class="c">
+<rect class="box" x="30" y="130" width="240" height="70" rx="6"/><text class="h" x="150" y="160">You</text><text class="s" x="150" y="182">Google login and IAM</text>
+<rect class="box" x="30" y="300" width="240" height="70" rx="6"/><text class="h" x="150" y="330">Google API</text><text class="s" x="150" y="352">GKE DNS name, IAM</text>
+<rect class="box" x="30" y="560" width="240" height="70" rx="6" style="stroke:#f87171"/><text class="h" x="150" y="590">Internet</text><text class="s" x="150" y="612">no way in</text>
+<rect class="box" x="370" y="170" width="290" height="70" rx="6"/><text class="h" x="515" y="200">SSH :22, tunnel to all portals</text><text class="s" x="515" y="222">only from Identity-Aware Proxy</text>
+<rect class="box" x="370" y="280" width="290" height="70" rx="6"/><text class="h" x="515" y="310">Metrics :9101</text><text class="s" x="515" y="332">only from the pods</text>
+<rect class="box" x="370" y="560" width="290" height="70" rx="6"/><text class="h" x="515" y="590">Cloud NAT</text><text class="s" x="515" y="612">outgoing traffic only</text>
+<rect class="box" x="780" y="215" width="270" height="70" rx="6"/><text class="h" x="915" y="245">Shop :3000</text><text class="s" x="915" y="267">metrics on :9464</text>
+<rect class="box" x="1130" y="215" width="270" height="70" rx="6"/><text class="h" x="1265" y="245">MongoDB :27017</text><text class="s" x="1265" y="267">login required</text>
+<rect class="box" x="1130" y="315" width="270" height="70" rx="6"/><text class="h" x="1265" y="345">Secret files</text><text class="s" x="1265" y="367">from Secret Manager</text>
+<rect class="box" x="780" y="480" width="270" height="70" rx="6"/><text class="h" x="915" y="510">HTTP check</text><text class="s" x="915" y="532">blackbox exporter</text>
+<rect class="box" x="1130" y="480" width="270" height="70" rx="6"/><text class="h" x="1265" y="510">MongoDB exporter</text><text class="s" x="1265" y="532">read-only user</text>
+<rect class="box" x="780" y="565" width="270" height="70" rx="6"/><text class="h" x="915" y="595">Prometheus</text><text class="s" x="915" y="617">collects all metrics</text>
+</g>
+<path class="f" stroke="#fbbf24" d="M270 165H310V205H368"/>
+<path class="f" stroke="#fbbf24" d="M150 200V298"/>
+<path class="f" stroke="#fbbf24" d="M270 335H310V390H738"/>
+<path class="f" stroke="#34d399" d="M1050 250H1128"/>
+<path class="f" stroke="#34d399" d="M1265 315V287"/>
+<path class="f" stroke="#c4b5fd" d="M1010 480V287"/>
+<path class="f" stroke="#c4b5fd" d="M1330 480V430H1415V250H1402"/>
+<path class="f" stroke="#c4b5fd" d="M780 600H770V430H960V287"/>
+<path class="f" stroke="#c4b5fd" d="M780 620H710V315H662"/>
+<path class="f" stroke="#38bdf8" d="M738 640H515V632"/>
+<path class="f" stroke="#38bdf8" d="M370 595H272"/>
+<path class="f" stroke="#fbbf24" d="M660 205H738"/>
+<circle class="n" cx="310" cy="185" r="12"/><text class="k" x="310" y="190">1</text>
+<circle class="n" cx="150" cy="249" r="12"/><text class="k" x="150" y="254">2</text>
+<circle class="n" cx="500" cy="390" r="12"/><text class="k" x="500" y="395">3</text>
+<circle class="n" cx="1090" cy="250" r="12"/><text class="k" x="1090" y="255">4</text>
+<circle class="n" cx="1265" cy="301" r="12"/><text class="k" x="1265" y="306">5</text>
+<circle class="n" cx="1010" cy="425" r="12"/><text class="k" x="1010" y="430">6</text>
+<circle class="n" cx="1415" cy="350" r="12"/><text class="k" x="1415" y="355">7</text>
+<circle class="n" cx="770" cy="520" r="12"/><text class="k" x="770" y="525">8</text>
+<circle class="n" cx="710" cy="480" r="12"/><text class="k" x="710" y="485">9</text>
+<circle class="n" cx="320" cy="595" r="12"/><text class="k" x="320" y="600">10</text>
+</svg>

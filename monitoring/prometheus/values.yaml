@@ -13,6 +13,7 @@ prometheusOperator:
   resources: { requests: { cpu: 50m, memory: 96Mi }, limits: { memory: 256Mi } }
 prometheus:
   prometheusSpec:
+    image: { registry: europe-west1-docker.pkg.dev, repository: easyshop-gcp-261227/easyshop/prometheus, tag: v3.17.0-r1, sha: 05ecf6e5a15dc4789843b50ba1024774e0dcba935b16ff84450ef882925bb399 }
     retention: 7d
     retentionSize: 8GB
     scrapeInterval: 30s
@@ -30,10 +31,44 @@ prometheus:
           accessModes: [ReadWriteOnce]
           resources: { requests: { storage: 10Gi } }
 alertmanager:
+  config:
+    route:
+      receiver: "null"
+      group_by: [alertname]
+      group_wait: 30s
+      group_interval: 1m
+      repeat_interval: 12h
+      routes:
+        - receiver: slack
+          matchers: ['severity =~ "warning|critical"']
+        - receiver: slack-status
+          matchers: ['severity = "status"']
+          group_wait: 5s
+          repeat_interval: 24h
+    receivers:
+      - name: "null"
+      - name: slack
+        slack_configs:
+          - api_url_file: /etc/alertmanager/secrets/alertmanager-slack/url
+            send_resolved: true
+            title: '{{ if eq .Status "firing" }}Problem{{ else }}Solved{{ end }}: {{ .CommonLabels.alertname }}'
+            text: '{{ range .Alerts }}{{ or .Annotations.summary .Annotations.description }}{{ "\n" }}{{ end }}'
+      # Good news: after a start, after a repair and once a day.
+      - name: slack-status
+        slack_configs:
+          - api_url_file: /etc/alertmanager/secrets/alertmanager-slack/url
+            send_resolved: false
+            color: good
+            title: '{{ .CommonAnnotations.title }}'
+            text: '{{ .CommonAnnotations.summary }}'
   alertmanagerSpec:
+    image: { registry: europe-west1-docker.pkg.dev, repository: easyshop-gcp-261227/easyshop/alertmanager, tag: v0.35.1-r1, sha: 9e9b1393f36a1b877efc6170261baf603b1bd631e1c8ee01c2d8cae5af7db4e5 }
+    # Created by scripts/gcp/set-slack-webhook.sh. Alertmanager does not start without it.
+    secrets: [alertmanager-slack]
     resources: { requests: { cpu: 20m, memory: 48Mi }, limits: { memory: 128Mi } }
 grafana:
   fullnameOverride: grafana
+  image: { registry: europe-west1-docker.pkg.dev, repository: easyshop-gcp-261227/easyshop/grafana, tag: 13.4.1-r1, sha: b84a5e0f7913699cbde1ac79eaccd76ccc97ff10292f4f356df094bf2bba474b }
   defaultDashboardsTimezone: browser
   testFramework: { enabled: false }
   admin: { existingSecret: grafana-admin, userKey: user, passwordKey: password }
@@ -47,4 +82,5 @@ grafana:
 kube-state-metrics:
   resources: { requests: { cpu: 20m, memory: 64Mi }, limits: { memory: 192Mi } }
 prometheus-node-exporter:
+  image: { registry: europe-west1-docker.pkg.dev, repository: easyshop-gcp-261227/easyshop/node-exporter, tag: v1.13.1-r1, distroless: false, digest: "sha256:80e828f37e83663db1c9d2b946221aa82fdbd47a0d14c6425c2d9ebb38efb366" }
   resources: { requests: { cpu: 20m, memory: 32Mi }, limits: { memory: 96Mi } }

@@ -23,3 +23,13 @@ spec:
   scrapeInterval: 60s
   staticConfigs:
     - targets: ["easyshop-jenkins.europe-west1-b.c.easyshop-gcp-261227.internal:9101"]
+---
+# Requests, status codes and response times, counted by deploy/gke/platform/launcher.mjs.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: easyshop-app
+spec:
+  namespaceSelector: { matchNames: [easyshop-gcp] }
+  selector: { matchLabels: { app.kubernetes.io/name: app } }
+  podMetricsEndpoints: [{ port: metrics, interval: 15s }]

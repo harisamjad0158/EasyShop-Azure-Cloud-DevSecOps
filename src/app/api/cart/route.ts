@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import Cart from '@/lib/models/cart';
 import Product from '@/lib/models/product';
+import { requireAccount } from '@/lib/auth/account';
 import { requireAuth } from '@/lib/auth/utils';
 import { apiError } from '@/lib/api/errors';
 import {
@@ -55,6 +56,7 @@ export async function POST(request: NextRequest) {
     const { productId, quantity, size, color } = parsed.data;
 
     await dbConnect();
+    await requireAccount(auth.userId);
 
     const product = await Product.findOne({
       originalId: productId,

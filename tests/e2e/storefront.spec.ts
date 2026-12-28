@@ -2,8 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 
 import { card, expect, signUp, test } from './helpers';
 
-const PAGES = ['/', '/shops', '/shops/gadgets', '/search?q=phone', '/offers', '/products/ID', '/cart', '/wishlist', '/compare', '/login', '/register', '/contact'];
-const PRIVATE = ['/checkout', '/profile', '/profile/orders', '/profile/change-password'];
+const PAGES = ['/', '/shops', '/shops/gadgets', '/search?q=phone', '/offers', '/products/ID', '/cart', '/wishlist', '/compare', '/login', '/register', '/contact', '/privacy'];
+const PRIVATE = ['/checkout', '/profile', '/profile/orders', '/profile/change-password', '/profile/privacy'];
 
 for (const scheme of ['light', 'dark'] as const) {
   for (const width of [360, 390, 768, 1024, 1440, 1920]) {

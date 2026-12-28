@@ -18,6 +18,8 @@ metadata:
   labels: { stage: app }
 spec:
   minAvailable: 1
+  # Without this, the last pod blocks a pause for up to an hour, although its database is already gone.
+  unhealthyPodEvictionPolicy: AlwaysAllow
   selector: { matchLabels: { app.kubernetes.io/name: app } }
 ---
 apiVersion: apps/v1
@@ -26,6 +28,8 @@ metadata:
   name: app
   labels: { stage: app }
 spec:
+  # The autoscaler below may raise this. Argo CD ignores only its changes (applications.yaml), so a shop that was
+  # switched off by hand is still reported and repaired.
   replicas: 2
   revisionHistoryLimit: 3
   # One node only: replace the pods one after the other.
@@ -33,6 +37,7 @@ spec:
   selector: { matchLabels: { app.kubernetes.io/name: app } }
   template:
     metadata:
+      annotations: { easyshop/launcher: "3" } # raise it when launcher.mjs changes, so that new pods start
       labels:
         app.kubernetes.io/name: app
         mongodb-client: "true"
@@ -56,14 +61,17 @@ spec:
             - { name: NODE_OPTIONS, value: --max-old-space-size=512 }
           ports:
             - { name: http, containerPort: 3000 }
+            - { name: metrics, containerPort: 9464 }
           startupProbe:
             httpGet: { path: /api/health, port: http }
             periodSeconds: 3
             failureThreshold: 40
+          # Patient, because a restart under heavy traffic makes the load on the other pods worse.
           livenessProbe:
             httpGet: { path: /api/health, port: http }
             periodSeconds: 20
-            timeoutSeconds: 5
+            timeoutSeconds: 15
+            failureThreshold: 6
           readinessProbe:
             httpGet: { path: "/api/health?ready=1", port: http }
             periodSeconds: 10
@@ -89,3 +97,17 @@ spec:
         - { name: launcher, configMap: { name: launcher } }
         - { name: tmp, emptyDir: { sizeLimit: 128Mi } }
         - { name: cache, emptyDir: { sizeLimit: 128Mi } }
+---
+# The node has room for one more pod. Two always run.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: app
+  labels: { stage: app }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: app }
+  minReplicas: 2
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: AverageValue, averageValue: 600m } }

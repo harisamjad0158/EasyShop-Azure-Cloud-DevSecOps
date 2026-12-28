@@ -18,7 +18,7 @@ spec:
     pods: "8"
     requests.cpu: "1500m"
     requests.memory: 3Gi
-    limits.cpu: "4"
+    limits.cpu: "5"
     limits.memory: 6Gi
     persistentvolumeclaims: "2" # the second one is for a restore test
     requests.storage: 20Gi

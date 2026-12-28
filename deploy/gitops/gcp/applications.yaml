@@ -51,3 +51,6 @@ spec:
     targetRevision: feature/gcp-deployment
     path: deploy/gke/app
   destination: { server: https://kubernetes.default.svc, namespace: easyshop-gcp }
+  ignoreDifferences:
+    - { group: apps, kind: Deployment, name: app, managedFieldsManagers: [kube-controller-manager] }
+  syncPolicy: { syncOptions: [RespectIgnoreDifferences=true] }

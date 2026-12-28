@@ -15,6 +15,7 @@ import dbConnect from '@/lib/db';
 import Order from '@/lib/models/order';
 import Product from '@/lib/models/product';
 
+import { requireAccount } from '@/lib/auth/account';
 import { requireAuth } from '@/lib/auth/utils';
 import { apiError } from '@/lib/api/errors';
 
@@ -151,6 +152,7 @@ export async function POST(request: NextRequest) {
     }
 
     await dbConnect();
+    await requireAccount(auth.userId);
 
     try {
       await ensureCheckoutIndex();

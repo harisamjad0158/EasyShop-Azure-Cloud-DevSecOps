@@ -18,10 +18,15 @@ const mocks = vi.hoisted(() => ({
   productFindOne: vi.fn(),
   productFind: vi.fn(),
   save: vi.fn(),
+  userExists: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
   default: mocks.connect,
+}));
+
+vi.mock('@/lib/models/user', () => ({
+  default: { exists: mocks.userExists },
 }));
 
 vi.mock('@/lib/models/cart', () => {
@@ -164,6 +169,7 @@ beforeEach(async () => {
   token = await generateToken(USER);
 
   mocks.connect.mockResolvedValue(undefined);
+  mocks.userExists.mockResolvedValue({ _id: USER.userId });
   mocks.save.mockResolvedValue(undefined);
   mocks.cartFindOne.mockResolvedValue(null);
   mocks.cartFindOneAndDelete.mockResolvedValue(null);
@@ -323,6 +329,17 @@ describe('POST shopping cart', () => {
     productId: PRODUCT.originalId,
     quantity: 2,
   };
+
+  it('stores nothing for a session whose account was deleted', async () => {
+    mocks.userExists.mockResolvedValue(null);
+
+    const response = await POST(
+      request('POST', payload),
+    );
+
+    expect(response.status).toBe(401);
+    expect(mocks.save).not.toHaveBeenCalled();
+  });
 
   it('creates a cart for the authenticated customer', async () => {
     const response = await POST(

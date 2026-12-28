@@ -3,7 +3,7 @@ kind: Kustomization
 namespace: easyshop-gcp
 labels:
   - pairs: { app.kubernetes.io/part-of: easyshop }
-resources: [app.yaml]
+resources: [app.yaml, retention.yaml]
 images:
   - name: app
     newName: europe-west1-docker.pkg.dev/easyshop-gcp-261227/easyshop/app
