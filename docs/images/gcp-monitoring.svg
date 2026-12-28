@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1490 560" role="img" aria-label="Monitoring" font-family="Segoe UI, Helvetica, Arial, sans-serif">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker><style>.bg{fill:#101827}.zone{fill:#0b1220;stroke-width:1.5}.box{fill:#1e293b;stroke:#64748b;stroke-width:1.2}.h{fill:#f1f5f9;font-size:17px;font-weight:600}.s{fill:#cbd5e1;font-size:14px}.z{font-size:16px;font-weight:600}.f{fill:none;stroke-width:2;marker-end:url(#a)}.c text{text-anchor:middle}.n{fill:#f1f5f9}.k{fill:#101827;font-size:14px;font-weight:700;text-anchor:middle}</style></defs>
-<rect class="bg" width="1490" height="560"/><text x="30" y="44" class="h" style="font-size:24px">Monitoring</text><text x="30" y="68" class="s">Prometheus asks every source on its own. Grafana and Slack show the result.</text>
+<rect class="bg" width="1490" height="560"/><text x="30" y="44" class="h" style="font-size:24px">Monitoring</text><text x="30" y="68" class="s">Prometheus asks every source on its own. Jenkins reports each run. Grafana and Slack show the result.</text>
 <rect class="zone" x="30" y="90" width="470" height="440" rx="8" stroke="#cbd5e1"/><text x="46" y="116" class="z" fill="#cbd5e1">Sources</text>
 <rect class="zone" x="560" y="90" width="400" height="440" rx="8" stroke="#c4b5fd"/><text x="576" y="116" class="z" fill="#c4b5fd">Namespace monitoring</text>
 <rect class="zone" x="1020" y="90" width="440" height="440" rx="8" stroke="#cbd5e1"/><text x="1036" y="116" class="z" fill="#cbd5e1">For people</text>
@@ -9,9 +9,9 @@
 <rect class="box" x="50" y="210" width="430" height="70" rx="6"/><text class="h" x="265" y="240">HTTP check</text><text class="s" x="265" y="262">home page and health page</text>
 <rect class="box" x="50" y="290" width="430" height="70" rx="6"/><text class="h" x="265" y="320">MongoDB exporter</text><text class="s" x="265" y="342">connections, operations, documents</text>
 <rect class="box" x="50" y="370" width="430" height="70" rx="6"/><text class="h" x="265" y="400">Kubernetes</text><text class="s" x="265" y="422">node, pods, disks, Argo CD</text>
-<rect class="box" x="50" y="450" width="430" height="70" rx="6"/><text class="h" x="265" y="480">Jenkins VM :9101</text><text class="s" x="265" y="502">last run, stages, tests</text>
+<rect class="box" x="50" y="450" width="430" height="70" rx="6"/><text class="h" x="265" y="480">Jenkins VM :9101</text><text class="s" x="265" y="502">last run, stages, tests, scan results</text>
 <rect class="box" x="600" y="250" width="320" height="70" rx="6"/><text class="h" x="760" y="280">Prometheus :9090</text><text class="s" x="760" y="302">keeps 7 days, checks the rules</text>
-<rect class="box" x="600" y="430" width="320" height="70" rx="6"/><text class="h" x="760" y="460">Alertmanager :9093</text><text class="s" x="760" y="482">groups and forwards alerts</text>
+<rect class="box" x="600" y="430" width="320" height="70" rx="6"/><text class="h" x="760" y="460">Alertmanager :9093</text><text class="s" x="760" y="482">groups, removes duplicates, sends</text>
 <rect class="box" x="1050" y="250" width="380" height="70" rx="6"/><text class="h" x="1240" y="280">Grafana :3000</text><text class="s" x="1240" y="302">EasyShop dashboard</text>
 <rect class="box" x="1050" y="430" width="380" height="70" rx="6" style="stroke:#fbbf24"/><text class="h" x="1240" y="460">Slack</text><text class="s" x="1240" y="482">#easyshop-alerts</text>
 </g>
@@ -21,10 +21,12 @@
 <path class="f" stroke="#c4b5fd" d="M480 405H530V285H598"/>
 <path class="f" stroke="#c4b5fd" d="M480 485H530V285H598"/>
 <path class="f" stroke="#fbbf24" d="M760 320V428"/>
+<path class="f" stroke="#fb7185" d="M480 508H545V480H598"/>
 <path class="f" stroke="#c4b5fd" d="M920 285H1048"/>
 <path class="f" stroke="#fbbf24" d="M920 465H1048"/>
 <circle class="n" cx="530" cy="285" r="12"/><text class="k" x="530" y="290">1</text>
 <circle class="n" cx="760" cy="374" r="12"/><text class="k" x="760" y="379">2</text>
 <circle class="n" cx="985" cy="285" r="12"/><text class="k" x="985" y="290">3</text>
 <circle class="n" cx="985" cy="465" r="12"/><text class="k" x="985" y="470">4</text>
+<circle class="n" cx="512" cy="508" r="12"/><text class="k" x="512" y="513">5</text>
 </svg>

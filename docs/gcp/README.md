@@ -96,7 +96,8 @@ registry stay, and only the disks and the registry are still charged.
 
 - [Architecture](../images/gcp-architecture.svg), [pipeline](../images/gcp-pipeline.svg),
   [network and access](../images/gcp-network.svg), [GitOps](../images/gcp-gitops.svg), [monitoring](../images/gcp-monitoring.svg)
-- [Test report](testing.md), [security report](security.md)
+- Editable [architecture for Draw.io](../architecture/easyshop-gcp.drawio)
+- [Slack guide](slack.md), [test report](testing.md), [security report](security.md)
 
 ## Going public later
 

@@ -11,7 +11,7 @@ GitOps deployment to Kubernetes, monitoring and backups. It runs on your own com
 
 ![EasyShop storefront](docs/images/home-light.png)
 
-**Contents:** [Architecture](#architecture) · [Status](#status) · [Run locally](#run-locally) · [Run on Google Cloud](#run-on-google-cloud) · [Addresses and ports](#addresses-and-ports) · [Pipeline](#pipeline) · [Monitoring](#monitoring) · [Repository layout](#repository-layout) · [Storefront](#storefront) · [Tests](#tests) · [Security](#security) · [Cost](#cost) · [Troubleshooting](#troubleshooting)
+**Contents:** [Architecture](#architecture) · [Status](#status) · [Run locally](#run-locally) · [Run on Google Cloud](#run-on-google-cloud) · [Addresses and ports](#addresses-and-ports) · [Pipeline](#pipeline) · [Monitoring](#monitoring) · [Slack](#slack-integration-and-automated-notifications) · [Repository layout](#repository-layout) · [Storefront](#storefront) · [Tests](#tests) · [Security](#security) · [Cost](#cost) · [Troubleshooting](#troubleshooting)
 
 ## Architecture
 
@@ -28,6 +28,8 @@ GitOps deployment to Kubernetes, monitoring and backups. It runs on your own com
 9. Prometheus checks the shop, MongoDB, the cluster, Argo CD and Jenkins. Grafana shows the results.
 10. Snapshots of the MongoDB disk are the backup. A script restores one and compares it with the live data.
 11. You open the shop and all portals through a tunnel. Google checks your login and your permission first.
+12. Jenkins sends the result of each run to Alertmanager.
+13. Alertmanager sends alerts and results to Slack.
 
 ## Status
 
@@ -37,7 +39,7 @@ GitOps deployment to Kubernetes, monitoring and backups. It runs on your own com
 | Google Cloud infrastructure with Terraform | Deployed: private network, GKE, Jenkins VM, registry, secrets, budget alert |
 | Jenkins pipeline with SonarQube, Gitleaks, Trivy and SBOM | Works, including both approvals |
 | Argo CD, MongoDB and shop on GKE | Deployed and tested |
-| Prometheus, Grafana, Alertmanager, Slack | Deployed; the shop-down alert was tested up to Slack |
+| Prometheus, Grafana, Alertmanager, Slack | Deployed; the shop-down alert and test messages were seen in Slack |
 | Autoscaling | Two to three shop pods, tested under load. More needs a second node |
 | Backup and restore | Daily snapshots, kept for seven days; restore tested |
 | Public address with HTTPS | Not deployed on purpose. The manifests in `deploy/gke/public` need a domain |
@@ -149,12 +151,35 @@ The **EasyShop** dashboard is Grafana's start page. It is a file in Git:
 | EasyShopErrors | more than 5 % of the requests end with a server error for five minutes |
 | MongoDBDown | the exporter cannot reach MongoDB for two minutes |
 | ArgoCDOutOfSync | the cluster differs from Git for 15 minutes |
+| ArgoCDDegraded, ArgoCDSyncFailed | an application is not healthy, or its deployment failed |
+| JenkinsDown | Jenkins does not answer |
 
 Slack says "EasyShop is working" after a start, after a repair and once a day, and "EasyShop is paused" before a pause.
-Alerts with severity warning or critical go to Slack, and again when they are solved. All alerts appear in Grafana and
-Alertmanager. The channel is #easyshop-alerts. To connect a Slack channel, create an incoming webhook for it and run `bash scripts/gcp/set-slack-webhook.sh`.
-The address is stored only in the cluster. The shop pods count their requests, errors and response times, and a check
+All alerts appear in Grafana and Alertmanager. The shop pods count their requests, errors and response times, and a check
 inside the cluster opens the home page every 30 seconds.
+
+## Slack integration and automated notifications
+
+Alertmanager sends alerts and pipeline results to the private channel #easyshop-alerts. It is the only part that knows the
+Slack address.
+
+| Source | Messages | State |
+| --- | --- | --- |
+| EasyShop | down, slow, server errors, solved, daily "is working" | down, solved and "is working" verified with real events |
+| MongoDB | database cannot be reached | rule checked, never fired |
+| Argo CD | cluster differs from Git, not healthy, deployment failed | difference and solved verified with a real event, the others never fired |
+| Jenkins | one result for each run, with unit tests, SonarQube, Trivy and Gitleaks | verified with marked tests, waits for the next real run |
+| Kubernetes | crashing pods, failed jobs, full disks | active, not tested one by one |
+
+Each message shows the project, environment, source, severity and time. Pipeline messages add the build and the commit.
+Repeated alerts give one message, and every solved problem is reported.
+
+| Pipeline | Warning and critical | Solved |
+| --- | --- | --- |
+| ![Pipeline messages](docs/images/slack-pipeline.png) | ![Warning and critical](docs/images/slack-alerts.png) | ![Solved](docs/images/slack-solved.png) |
+
+Send marked test messages with `bash scripts/gcp/test-slack.sh`. It does not touch the shop. Setup, routes, test results,
+security and troubleshooting: [Slack guide](docs/gcp/slack.md).
 
 ## Repository layout
 
