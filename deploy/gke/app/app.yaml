@@ -37,7 +37,7 @@ spec:
   selector: { matchLabels: { app.kubernetes.io/name: app } }
   template:
     metadata:
-      annotations: { easyshop/launcher: "2" } # raise it when launcher.mjs changes, so that new pods start
+      annotations: { easyshop/launcher: "3" } # raise it when launcher.mjs changes, so that new pods start
       labels:
         app.kubernetes.io/name: app
         mongodb-client: "true"

@@ -1,6 +1,11 @@
 import { NextRequest } from 'next/server';
 import { jwtVerify, SignJWT } from 'jose';
 
+/** Only the kind of error: jose attaches the session, with the account id, to some of its errors. */
+function logFailure(text: string, error: unknown) {
+  console.error(text, error instanceof Error ? error.name : 'unknown error');
+}
+
 function getJwtSecret(): Uint8Array {
   const secret = process.env.JWT_SECRET;
 
@@ -26,7 +31,7 @@ export const generateToken = async (payload: JWTPayload): Promise<string> => {
     
     return token;
   } catch (error) {
-    console.error('Error generating token:', error);
+    logFailure('Error generating token:', error);
     throw error;
   }
 };
@@ -57,7 +62,7 @@ export const verifyToken = async (token: string): Promise<JWTPayload | null> => 
       role: payload.role as string
     };
   } catch (error) {
-    console.error('Token verification error:', error);
+    logFailure('Token verification error:', error);
     return null;
   }
 };
@@ -86,7 +91,7 @@ export const getTokenFromRequest = (request: NextRequest): string | null => {
     
     return null;
   } catch (error) {
-    console.error('Error getting token from request:', error);
+    logFailure('Error getting token from request:', error);
     return null;
   }
 };
@@ -98,7 +103,7 @@ export const isAuthenticated = async (request: NextRequest) => {
   try {
     return await verifyToken(token);
   } catch (error) {
-    console.error('Authentication check failed:', error);
+    logFailure('Authentication check failed:', error);
     return null;
   }
 };

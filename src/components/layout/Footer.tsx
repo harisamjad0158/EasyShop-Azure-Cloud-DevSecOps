@@ -7,7 +7,7 @@ import Logo from './Logo';
 const columns = [
   { title: 'Departments', links: SHOPS.map((shop) => ({ label: shop.label, href: shopHref(shop.slug) })) },
   { title: 'Your account', links: [{ label: 'Profile', href: '/profile' }, { label: 'Orders', href: '/profile/orders' }, { label: 'Wishlist', href: '/wishlist' }, { label: 'Cart', href: '/cart' }] },
-  { title: 'Shopping', links: [{ label: 'All products', href: '/search' }, { label: 'Offers', href: '/offers' }, { label: 'Compare', href: '/compare' }, { label: 'Help', href: '/contact' }] },
+  { title: 'Shopping', links: [{ label: 'All products', href: '/search' }, { label: 'Offers', href: '/offers' }, { label: 'Compare', href: '/compare' }, { label: 'Help', href: '/contact' }, { label: 'Privacy', href: '/privacy' }] },
 ];
 
 export default function Footer() {

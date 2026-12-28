@@ -1,0 +1,57 @@
+# Deletes old carts and removes personal data from old, closed orders. See scripts/retention.ts.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: retention
+  labels: { stage: app }
+spec:
+  schedule: "30 3 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 300
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: retention
+            mongodb-client: "true"
+        spec:
+          restartPolicy: Never
+          serviceAccountName: app
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+            fsGroup: 1001
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: retention
+              image: app
+              args: [/launcher/launcher.mjs, /app/scripts/retention.ts]
+              env:
+                - { name: RETENTION_CART_DAYS, value: "90" }
+                - { name: RETENTION_ORDER_DAYS, value: "365" }
+              resources:
+                requests: { cpu: 50m, memory: 96Mi }
+                limits: { cpu: 500m, memory: 256Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: [ALL] }
+              volumeMounts:
+                - { name: secrets, mountPath: /mnt/secrets, readOnly: true }
+                - { name: launcher, mountPath: /launcher, readOnly: true }
+          volumes:
+            - name: secrets
+              csi:
+                driver: secrets-store-gke.csi.k8s.io
+                readOnly: true
+                volumeAttributes: { secretProviderClass: app }
+            - { name: launcher, configMap: { name: launcher } }

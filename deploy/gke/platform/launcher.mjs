@@ -49,7 +49,7 @@ createServer((_, response) => {
   }
   response.setHeader('content-type', 'text/plain; version=0.0.4');
   response.end(`${lines.join('\n')}\n`);
-}).on('error', (error) => console.error('Metrics are off:', error.message)).listen(METRICS_PORT);
+}).on('error', (error) => console.error('Metrics are off:', error.message)).listen(METRICS_PORT).unref(); // jobs must be able to end
 
 process.chdir('/app');
 await import(process.argv[2]);

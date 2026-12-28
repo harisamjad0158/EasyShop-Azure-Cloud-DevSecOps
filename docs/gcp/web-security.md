@@ -33,6 +33,8 @@ signed in: pages behind the login were checked by the project's own tests.
 | Stock after a failed or cancelled order | IT-33, IT-35, IT-36 | correct |
 | Customer changes the order status | IT-37 | refused |
 | Forged Google token, changed state | browser tests, local stand-in | refused |
+| Account deletion with a wrong password, email or session | unit and browser tests | refused |
+| Session of a deleted account | unit and browser tests | cannot store a cart or order |
 | SQL injection | ZAP | no finding |
 
 ## Limits
@@ -40,3 +42,4 @@ signed in: pages behind the login were checked by the project's own tests.
 - Real PayPal payments and real Google sign-in were never tested.
 - TLS of a public address was not tested, because there is no public address.
 - A session is valid for 30 days.
+- ZAP ran before the privacy functions were added. Those are covered by the project's own tests.

@@ -45,6 +45,7 @@ export default function AuthForm({ mode, redirect }: Props) {
       {register && <label className="block text-sm font-medium">Repeat password<input className="field mt-1.5" name="confirm" type={visible ? 'text' : 'password'} autoComplete="new-password" required /></label>}
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 accent-[#FFC400]" checked={visible} onChange={(event) => setVisible(event.target.checked)} /> Show password</label>
       <button type="submit" className="btn-accent h-12 w-full text-base" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}</button>
+      {register && <p className="text-center text-sm text-muted">The <Link href="/privacy" className="link">privacy notice</Link> explains which data is stored.</p>}
       <p className="text-center text-sm text-muted">{register ? 'Already have an account?' : 'New to EasyShop?'} <Link href={other} className="link">{register ? 'Sign in' : 'Create an account'}</Link></p>
     </form>
   );

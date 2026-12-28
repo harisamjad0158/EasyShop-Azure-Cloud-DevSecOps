@@ -1,6 +1,6 @@
-import { call, expect, newEmail, PASSWORD, signUp, test } from './helpers';
+import { call, card, expect, newEmail, PASSWORD, signUp, test } from './helpers';
 
-test.use({ allowed: ['400 (', '401 (', '409 ('] });
+test.use({ allowed: ['400 (', '401 (', '403 (', '409 ('] });
 
 test('sign up, sign out, sign in, wrong password, password change', async ({ page }) => {
   const email = newEmail();
@@ -98,4 +98,33 @@ test.describe('Google (local mock)', () => {
     await page.goto('/api/auth/google/callback?code=x&state=forged');
     await expect(page).toHaveURL(/error=/);
   });
+});
+
+test('download the data, then delete the account', async ({ page, context }) => {
+  const email = await signUp(page);
+  await page.goto('/shops/gadgets');
+  await card(page).getByTestId('add-to-cart').click();
+  await expect(page.getByTestId('cart-line')).toHaveCount(1);
+  const old = (await context.cookies()).filter((cookie) => cookie.name === 'token');
+
+  await page.goto('/profile/privacy');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-data').click()]);
+  expect(download.suggestedFilename()).toBe('easyshop-my-data.json');
+  const { data } = await call(page, '/api/auth/me/export');
+  expect(data.account.email).toBe(email);
+  expect(data.cart.items).toHaveLength(1);
+  expect(JSON.stringify(data)).not.toMatch(/\$2[aby]\$/);
+
+  await page.getByLabel('Your email address, to confirm').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill('wrong-password');
+  await page.getByTestId('delete-account').click();
+  await expect(page.getByRole('alert').filter({ hasText: 'not correct' })).toBeVisible();
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.getByTestId('delete-account').click();
+  await expect(page.getByTestId('account')).toHaveAttribute('aria-label', 'Sign in');
+
+  expect((await call(page, '/api/auth/login', 'POST', { email, password: PASSWORD })).status).toBe(401);
+  // A session that was copied before the deletion can store nothing.
+  await context.addCookies(old);
+  expect((await call(page, '/api/cart', 'POST', { productId: '05', quantity: 1 })).status).toBe(401);
 });

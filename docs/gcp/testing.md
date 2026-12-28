@@ -42,12 +42,13 @@ needs a second node. In the fifth test Kubernetes restarted a busy pod after slo
 | Deployment rolled back by hand | shop answered, Argo CD reported the difference and returned to Git |
 | GitOps on a temporary branch and namespace | sync, drift detected, repaired, foreign destination refused, all removed |
 | Terraform drift | none |
+| Daily clean-up of personal data, isolated copy | one old order and one old cart changed; open, disputed and new records untouched; second run found nothing |
 | Pause and resume | resume in 3 minutes, all data kept. The first pause hung for 12 minutes on the last shop pod; it finished 105 seconds after the fix in `app.yaml` |
 
 ## Not tested
 
-- Browser tests on the cluster. They must not run against the real shop database. All 78 passed on 28 December 2026 in an
-  isolated copy with the same image that runs on GKE.
+- Browser tests on the cluster. They must not run against the real shop database. All 83 passed on 28 December 2026 in an
+  isolated copy, with the privacy functions. The 39 live tests passed there too.
 - Google sign-in and PayPal with real accounts.
 - The public address with HTTPS, which is not deployed.
 - Replacing the live database disk with a snapshot.

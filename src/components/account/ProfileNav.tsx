@@ -1,6 +1,6 @@
 'use client';
 
-import { Heart, KeyRound, LogOut, Package, User } from 'lucide-react';
+import { Heart, KeyRound, LogOut, Package, ShieldCheck, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -11,6 +11,7 @@ const LINKS = [
   { href: '/profile/orders', label: 'Orders', icon: Package },
   { href: '/profile/wishlists', label: 'Wishlist', icon: Heart },
   { href: '/profile/change-password', label: 'Password', icon: KeyRound },
+  { href: '/profile/privacy', label: 'Your data', icon: ShieldCheck },
 ];
 
 export default function ProfileNav() {

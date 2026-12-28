@@ -207,7 +207,7 @@ npm run test:live   # API and browser tests on an isolated copy, port 3301
 | Gitleaks and Trivy | 0 secrets, 0 HIGH, 0 CRITICAL | Jenkins on Google Cloud, 27 December 2026 |
 | Register, sign in, cart, order, cancel | 11 of 11 passed | GKE, 27 December 2026 |
 | 150 users at once | 9,795 requests, 0 failed, about 54 a second | GKE, 27 December 2026 |
-| Browser and accessibility tests | 78 passed | isolated copy with the image from GKE, 28 December 2026 |
+| Browser and accessibility tests | 83 passed | isolated copy with its own database, 28 December 2026 |
 
 More in the [test report](docs/gcp/testing.md).
 
@@ -222,8 +222,8 @@ Details and open findings: [security report](docs/gcp/security.md), [web and API
 [data protection](docs/gcp/data-protection.md).
 
 Known limits: one node and one MongoDB member, so an outage of the node stops the shop. Login throttling counts per pod.
-Unpaid PayPal orders hold stock until they are cancelled. 13 grocery products have no image. The shop has no privacy
-notice, account deletion or data export yet, so use test data only.
+Unpaid PayPal orders hold stock until they are cancelled. 13 grocery products have no image. Use invented
+data only: the legal details of an operator are missing.
 
 ## Cost
 
