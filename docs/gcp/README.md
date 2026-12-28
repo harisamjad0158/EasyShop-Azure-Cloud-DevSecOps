@@ -79,10 +79,10 @@ You need Cloud Shell, or `gcloud`, `kubectl`, `helm` and Terraform 1.8 or newer,
 ```bash
 bash scripts/gcp/backup.sh create   # snapshot of the running database
 bash scripts/gcp/backup.sh list
-bash scripts/gcp/backup.sh test     # restores the newest snapshot to a temporary disk and compares all documents
+bash scripts/gcp/backup.sh test     # restores the newest snapshot to a temporary disk and compares the document counts
 ```
 
-Tested on 27 December 2026: the restored copy had the same 516 products as the live database. Google
+Tested on 27 December 2026: the restored copy had the same document counts as the live database. Google
 also takes a snapshot every day at 02:00 UTC and keeps it for seven days (`backup.tf`, with the disk name in `terraform.tfvars`).
 Snapshots made by hand stay until you delete them. To go back to a snapshot, stop the shop and the database, create the claim
 `data-mongodb-0` from the snapshot and synchronize `easyshop-database`. This last step has not been rehearsed.
@@ -94,9 +94,8 @@ registry stay, and only the disks and the registry are still charged.
 
 ## Diagrams and reports
 
-- [Architecture](../images/gcp-architecture.svg), [pipeline](../images/gcp-pipeline.svg),
-  [network and access](../images/gcp-network.svg), [GitOps](../images/gcp-gitops.svg), [monitoring](../images/gcp-monitoring.svg)
-- Editable [architecture for Draw.io](../architecture/easyshop-gcp.drawio)
+- The [README](../../README.md#architecture) lists all diagrams. They are pages of one [Draw.io file](../architecture/easyshop-gcp.drawio).
+- [Terraform guide](terraform.md), [Kubernetes guide](kubernetes.md)
 - [Slack guide](slack.md), [test report](testing.md), [security report](security.md)
 
 ## Going public later

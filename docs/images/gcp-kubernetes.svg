@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1490 850" role="img" aria-label="Kubernetes workloads" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker><style>.bg{fill:#fff}.zone{fill:#f8fafc;stroke-width:1.5}.box{fill:#fff;stroke:#94a3b8;stroke-width:1.2}.h{fill:#0f2a47;font-size:17px;font-weight:600}.s{fill:#475569;font-size:14px}.z{font-size:16px;font-weight:600}.f{fill:none;stroke-width:2;marker-end:url(#a)}.c text{text-anchor:middle}.n{fill:#0f2a47}.k{fill:#fff;font-size:14px;font-weight:700;text-anchor:middle}</style></defs>
+<rect class="bg" width="1490" height="850"/><text x="30" y="44" class="h" style="font-size:24px">Kubernetes workloads</text><text x="30" y="68" class="s">One zonal cluster, one node. The shop and the database run without root and with a read-only file system.</text>
+<rect class="zone" x="20" y="90" width="1450" height="590" rx="8" stroke="#64748b"/><text x="36" y="116" class="z" fill="#64748b">GKE cluster easyshop, private nodes</text>
+<rect class="zone" x="40" y="130" width="960" height="530" rx="8" stroke="#0d9488"/><text x="56" y="156" class="z" fill="#0d9488">Namespace easyshop-gcp: Pod Security &quot;restricted&quot;, traffic closed by default, quota of 8 pods</text>
+<rect class="zone" x="1020" y="130" width="430" height="230" rx="8" stroke="#1d6fb8"/><text x="1036" y="156" class="z" fill="#1d6fb8">Namespace argocd</text>
+<rect class="zone" x="1020" y="380" width="430" height="280" rx="8" stroke="#64748b"/><text x="1036" y="406" class="z" fill="#64748b">Namespace monitoring</text>
+<g class="c">
+<rect class="box" x="60" y="180" width="250" height="70" rx="6"/><text class="h" x="185" y="210">Service app</text><text class="s" x="185" y="232">ClusterIP, port 3000</text>
+<rect class="box" x="370" y="180" width="270" height="70" rx="6"/><text class="h" x="505" y="210">Deployment app</text><text class="s" x="505" y="232">2 pods, one replaced at a time</text>
+<rect class="box" x="710" y="180" width="270" height="70" rx="6"/><text class="h" x="845" y="210">StatefulSet mongodb</text><text class="s" x="845" y="232">1 pod, headless Service :27017</text>
+<rect class="box" x="60" y="300" width="250" height="70" rx="6"/><text class="h" x="185" y="330">PodDisruptionBudget</text><text class="s" x="185" y="352">one shop pod stays</text>
+<rect class="box" x="370" y="300" width="270" height="70" rx="6"/><text class="h" x="505" y="330">HorizontalPodAutoscaler</text><text class="s" x="505" y="352">2 to 3 pods, 600m CPU</text>
+<rect class="box" x="710" y="300" width="270" height="70" rx="6"/><text class="h" x="845" y="330">Claim data-mongodb-0</text><text class="s" x="845" y="352">10 GB, one writer</text>
+<rect class="box" x="60" y="420" width="250" height="70" rx="6" style="stroke:#b45309;stroke-dasharray:6 5"/><text class="h" x="185" y="450">CronJob retention</text><text class="s" x="185" y="472">03:30 UTC, not deployed yet</text>
+<rect class="box" x="370" y="420" width="270" height="70" rx="6"/><text class="h" x="505" y="450">Job migration</text><text class="s" x="505" y="472">imports the catalogue</text>
+<rect class="box" x="710" y="420" width="270" height="70" rx="6"/><text class="h" x="845" y="450">Class easyshop-retain</text><text class="s" x="845" y="472">disk survives its claim</text>
+<rect class="box" x="60" y="540" width="250" height="70" rx="6"/><text class="h" x="185" y="570">ServiceAccounts</text><text class="s" x="185" y="592">app, mongodb, no API token</text>
+<rect class="box" x="370" y="540" width="270" height="70" rx="6"/><text class="h" x="505" y="570">ConfigMaps</text><text class="s" x="505" y="592">launcher, mongodb-init</text>
+<rect class="box" x="710" y="540" width="270" height="70" rx="6"/><text class="h" x="845" y="570">SecretProviderClass</text><text class="s" x="845" y="592">app, mongodb</text>
+<rect class="box" x="1040" y="180" width="190" height="70" rx="6"/><text class="h" x="1135" y="210">Argo CD</text><text class="s" x="1135" y="232">manual sync</text>
+<rect class="box" x="1245" y="180" width="190" height="70" rx="6"/><text class="h" x="1340" y="210">Role jenkins-sync</text><text class="s" x="1340" y="232">two applications</text>
+<rect class="box" x="1040" y="270" width="395" height="70" rx="6"/><text class="h" x="1237" y="300">Eight applications</text><text class="s" x="1237" y="322">four for the shop, four for monitoring</text>
+<rect class="box" x="1040" y="430" width="190" height="70" rx="6"/><text class="h" x="1135" y="460">Prometheus</text><text class="s" x="1135" y="482">7 days, 10 GB</text>
+<rect class="box" x="1245" y="430" width="190" height="70" rx="6"/><text class="h" x="1340" y="460">Alertmanager</text><text class="s" x="1340" y="482">sends to Slack</text>
+<rect class="box" x="1040" y="520" width="190" height="70" rx="6"/><text class="h" x="1135" y="550">Grafana</text><text class="s" x="1135" y="572">dashboard from Git</text>
+<rect class="box" x="1245" y="520" width="190" height="70" rx="6"/><text class="h" x="1340" y="550">Exporters</text><text class="s" x="1340" y="572">HTTP, MongoDB, node</text>
+<rect class="box" x="60" y="710" width="250" height="70" rx="6"/><text class="h" x="185" y="740">Artifact Registry</text><text class="s" x="185" y="762">images by digest</text>
+<rect class="box" x="710" y="710" width="270" height="70" rx="6"/><text class="h" x="845" y="740">Secret Manager</text><text class="s" x="845" y="762">Workload Identity</text>
+</g>
+<path class="f" stroke="#1d6fb8" d="M310 215H368"/><circle class="n" cx="338" cy="215" r="12"/><text class="k" x="338" y="220">1</text>
+<path class="f" stroke="#1d6fb8" d="M505 300V252"/><circle class="n" cx="505" cy="278" r="12"/><text class="k" x="505" y="283">2</text>
+<path class="f" stroke="#0d9488" d="M640 215H708"/><circle class="n" cx="672" cy="215" r="12"/><text class="k" x="672" y="220">3</text>
+<path class="f" stroke="#0d9488" d="M845 250V298"/><circle class="n" cx="845" cy="273" r="12"/><text class="k" x="845" y="278">4</text>
+<path class="f" stroke="#0d9488" d="M845 370V418"/><circle class="n" cx="845" cy="393" r="12"/><text class="k" x="845" y="398">5</text>
+<path class="f" stroke="#0d9488" d="M640 455H685V235H708"/><circle class="n" cx="685" cy="340" r="12"/><text class="k" x="685" y="345">6</text>
+<path class="f" stroke="#64748b" d="M185 710V682"/><circle class="n" cx="215" cy="696" r="12"/><text class="k" x="215" y="701">7</text>
+<path class="f" stroke="#64748b" d="M845 710V612"/><circle class="n" cx="845" cy="640" r="12"/><text class="k" x="845" y="645">8</text>
+<path d="M30 829h34" stroke="#1d6fb8" stroke-width="3"/><text class="s" x="72" y="834">requests and scaling</text><path d="M244.0 829h34" stroke="#0d9488" stroke-width="3"/><text class="s" x="286.0" y="834">data</text><path d="M339.6 829h34" stroke="#64748b" stroke-width="3"/><text class="s" x="381.6" y="834">images and secrets from Google Cloud</text><path d="M672.0 829h34" stroke="#b45309" stroke-width="3" stroke-dasharray="6 5"/><text class="s" x="714.0" y="834">in Git, not deployed yet</text>
+</svg>

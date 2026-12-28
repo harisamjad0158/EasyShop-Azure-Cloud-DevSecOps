@@ -1,35 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1490 510" role="img" aria-label="Pipeline: EasyShop-GCP-CI" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker><style>.bg{fill:#101827}.zone{fill:#0b1220;stroke-width:1.5}.box{fill:#1e293b;stroke:#64748b;stroke-width:1.2}.h{fill:#f1f5f9;font-size:17px;font-weight:600}.s{fill:#cbd5e1;font-size:14px}.z{font-size:16px;font-weight:600}.f{fill:none;stroke-width:2;marker-end:url(#a)}.c text{text-anchor:middle}.n{fill:#f1f5f9}.k{fill:#101827;font-size:14px;font-weight:700;text-anchor:middle}</style></defs>
-<rect class="bg" width="1490" height="510"/><text x="30" y="44" class="h" style="font-size:24px">Pipeline: EasyShop-GCP-CI</text><text x="30" y="68" class="s">A failed step stops the run, and nothing after it happens. Without PUBLISH_IMAGE the run ends after the SBOM.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1490 546" role="img" aria-label="Pipeline: EasyShop-GCP-CI" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker><style>.bg{fill:#ffffff}.zone{fill:#f8fafc;stroke-width:1.5}.box{fill:#ffffff;stroke:#94a3b8;stroke-width:1.2}.h{fill:#0f2a47;font-size:17px;font-weight:600}.s{fill:#475569;font-size:14px}.z{font-size:16px;font-weight:600}.f{fill:none;stroke-width:2;marker-end:url(#a)}.c text{text-anchor:middle}.n{fill:#0f2a47}.k{fill:#ffffff;font-size:14px;font-weight:700;text-anchor:middle}</style></defs>
+<rect class="bg" width="1490" height="546"/><text x="30" y="44" class="h" style="font-size:24px">Pipeline: EasyShop-GCP-CI</text><text x="30" y="68" class="s">A failed step stops the run, and nothing after it happens. Without PUBLISH_IMAGE the run ends after the SBOM.</text>
 <g class="c">
 <rect class="box" x="30" y="110" width="250" height="70" rx="6"/><text class="h" x="155" y="140">GitHub</text><text class="s" x="155" y="162">push to the branch</text>
 <rect class="box" x="324" y="110" width="250" height="70" rx="6"/><text class="h" x="449" y="140">Gitleaks</text><text class="s" x="449" y="162">files and full history</text>
 <rect class="box" x="618" y="110" width="250" height="70" rx="6"/><text class="h" x="743" y="140">Build</text><text class="s" x="743" y="162">shop and catalogue import</text>
-<rect class="box" x="912" y="110" width="250" height="70" rx="6"/><text class="h" x="1037" y="140">Unit tests</text><text class="s" x="1037" y="162">lint, types, 928 tests</text>
-<rect class="box" x="1206" y="110" width="250" height="70" rx="6"/><text class="h" x="1331" y="140">Live tests</text><text class="s" x="1331" y="162">39 tests with a database</text>
+<rect class="box" x="912" y="110" width="250" height="70" rx="6"/><text class="h" x="1037" y="140">Unit tests</text><text class="s" x="1037" y="162">lint, types, tests</text>
+<rect class="box" x="1206" y="110" width="250" height="70" rx="6"/><text class="h" x="1331" y="140">Live tests</text><text class="s" x="1331" y="162">with their own database</text>
 <rect class="box" x="1206" y="260" width="250" height="70" rx="6"/><text class="h" x="1331" y="290">SonarQube</text><text class="s" x="1331" y="312">gate: A ratings, 60 % coverage</text>
 <rect class="box" x="912" y="260" width="250" height="70" rx="6"/><text class="h" x="1037" y="290">Trivy</text><text class="s" x="1037" y="312">image, packages, manifests</text>
 <rect class="box" x="618" y="260" width="250" height="70" rx="6"/><text class="h" x="743" y="290">SBOM</text><text class="s" x="743" y="312">list of all components</text>
-<rect class="box" x="324" y="260" width="250" height="70" rx="6" style="stroke:#fbbf24"/><text class="h" x="449" y="290">Approval 1</text><text class="s" x="449" y="312">publish the image?</text>
+<rect class="box" x="324" y="260" width="250" height="70" rx="6" style="stroke:#b45309"/><text class="h" x="449" y="290">Approval 1</text><text class="s" x="449" y="312">publish the image?</text>
 <rect class="box" x="30" y="260" width="250" height="70" rx="6"/><text class="h" x="155" y="290">Artifact Registry</text><text class="s" x="155" y="312">push, compare the digest</text>
 <rect class="box" x="30" y="410" width="250" height="70" rx="6"/><text class="h" x="155" y="440">Image contract</text><text class="s" x="155" y="462">exact digest for Kubernetes</text>
-<rect class="box" x="324" y="410" width="250" height="70" rx="6" style="stroke:#fbbf24"/><text class="h" x="449" y="440">Approval 2</text><text class="s" x="449" y="462">deploy to the cluster?</text>
+<rect class="box" x="324" y="410" width="250" height="70" rx="6" style="stroke:#b45309"/><text class="h" x="449" y="440">Approval 2</text><text class="s" x="449" y="462">deploy to the cluster?</text>
 <rect class="box" x="618" y="410" width="250" height="70" rx="6"/><text class="h" x="743" y="440">Argo CD</text><text class="s" x="743" y="462">import, then shop</text>
-<rect class="box" x="912" y="410" width="250" height="70" rx="6" style="stroke:#34d399"/><text class="h" x="1037" y="440">Verification</text><text class="s" x="1037" y="462">pods, image, health</text>
+<rect class="box" x="912" y="410" width="250" height="70" rx="6" style="stroke:#0d9488"/><text class="h" x="1037" y="440">Verification</text><text class="s" x="1037" y="462">pods, image, health</text>
 </g>
-<path class="f" stroke="#38bdf8" d="M280 145H322"/>
-<path class="f" stroke="#38bdf8" d="M574 145H616"/>
-<path class="f" stroke="#38bdf8" d="M868 145H910"/>
-<path class="f" stroke="#38bdf8" d="M1162 145H1204"/>
-<path class="f" stroke="#38bdf8" d="M1331 180V258"/>
-<path class="f" stroke="#38bdf8" d="M1206 295H1164"/>
-<path class="f" stroke="#38bdf8" d="M912 295H870"/>
-<path class="f" stroke="#38bdf8" d="M618 295H576"/>
-<path class="f" stroke="#38bdf8" d="M324 295H282"/>
-<path class="f" stroke="#38bdf8" d="M155 330V408"/>
-<path class="f" stroke="#38bdf8" d="M280 445H322"/>
-<path class="f" stroke="#38bdf8" d="M574 445H616"/>
-<path class="f" stroke="#38bdf8" d="M868 445H910"/>
+<path class="f" stroke="#1d6fb8" d="M280 145H322"/>
+<path class="f" stroke="#1d6fb8" d="M574 145H616"/>
+<path class="f" stroke="#1d6fb8" d="M868 145H910"/>
+<path class="f" stroke="#1d6fb8" d="M1162 145H1204"/>
+<path class="f" stroke="#1d6fb8" d="M1331 180V258"/>
+<path class="f" stroke="#1d6fb8" d="M1206 295H1164"/>
+<path class="f" stroke="#1d6fb8" d="M912 295H870"/>
+<path class="f" stroke="#1d6fb8" d="M618 295H576"/>
+<path class="f" stroke="#1d6fb8" d="M324 295H282"/>
+<path class="f" stroke="#1d6fb8" d="M155 330V408"/>
+<path class="f" stroke="#1d6fb8" d="M280 445H322"/>
+<path class="f" stroke="#1d6fb8" d="M574 445H616"/>
+<path class="f" stroke="#1d6fb8" d="M868 445H910"/>
 <circle class="n" cx="302" cy="145" r="12"/><text class="k" x="302" y="150">1</text>
 <circle class="n" cx="596" cy="145" r="12"/><text class="k" x="596" y="150">2</text>
 <circle class="n" cx="890" cy="145" r="12"/><text class="k" x="890" y="150">3</text>
@@ -43,4 +43,5 @@
 <circle class="n" cx="302" cy="445" r="12"/><text class="k" x="302" y="450">11</text>
 <circle class="n" cx="596" cy="445" r="12"/><text class="k" x="596" y="450">12</text>
 <circle class="n" cx="890" cy="445" r="12"/><text class="k" x="890" y="450">13</text>
+<path d="M30 523h34" stroke="#1d6fb8" stroke-width="3"/><text class="s" x="72" y="528">automatic step</text><path d="M199.60000000000002 523h34" stroke="#b45309" stroke-width="3"/><text class="s" x="241.60000000000002" y="528">a person decides</text><path d="M384.0 523h34" stroke="#0d9488" stroke-width="3"/><text class="s" x="426.0" y="528">result</text>
 </svg>

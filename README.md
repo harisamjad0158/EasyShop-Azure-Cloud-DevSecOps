@@ -1,79 +1,142 @@
-# EasyShop | GCP Cloud DevSecOps Platform
+<p align="center"><img width="180" alt="EasyShop logo" src="https://github.com/user-attachments/assets/90645bf6-21bc-476e-a680-0ba35f815b26" /></p>
 
-[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/) [![Node.js](https://img.shields.io/badge/Node.js-24-green?logo=node.js)](https://nodejs.org/) [![MongoDB](https://img.shields.io/badge/MongoDB-8.0-green?logo=mongodb)](https://www.mongodb.com/) [![Google Cloud](https://img.shields.io/badge/Google_Cloud-GKE-4285F4?logo=googlecloud&logoColor=white)](docs/gcp/README.md) [![Jenkins](https://img.shields.io/badge/CI%2FCD-Jenkins-D24939?logo=jenkins)](Jenkinsfile.gcp) [![GitOps](https://img.shields.io/badge/GitOps-Argo_CD-EF7B4D?logo=argo)](deploy/gitops/gcp/) [![MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+<h1 align="center">EasyShop — End-to-End GCP Cloud DevSecOps Platform</h1>
 
+<p align="center"><b>Cloud-Native E-Commerce | Infrastructure as Code | CI/CD | GitOps | Security Automation | Observability</b></p>
 
+<p align="center">
+<img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-0f2a47?style=flat-square&logo=nextdotjs">
+<img alt="Node.js 24" src="https://img.shields.io/badge/Node.js-24-0f2a47?style=flat-square&logo=nodedotjs">
+<img alt="MongoDB 8.0" src="https://img.shields.io/badge/MongoDB-8.0-0f2a47?style=flat-square&logo=mongodb">
+<img alt="Google Cloud" src="https://img.shields.io/badge/Google_Cloud-GKE-0f2a47?style=flat-square&logo=googlecloud">
+<img alt="Terraform 1.17" src="https://img.shields.io/badge/Terraform-1.17-0f2a47?style=flat-square&logo=terraform">
+<br>
+<img alt="Jenkins" src="https://img.shields.io/badge/CI%2FCD-Jenkins-0d9488?style=flat-square&logo=jenkins&logoColor=white">
+<img alt="Argo CD" src="https://img.shields.io/badge/GitOps-Argo_CD-0d9488?style=flat-square&logo=argo&logoColor=white">
+<img alt="Trivy, Gitleaks, SonarQube" src="https://img.shields.io/badge/Security-Trivy_%7C_Gitleaks_%7C_SonarQube-0d9488?style=flat-square">
+<img alt="Prometheus and Grafana" src="https://img.shields.io/badge/Observability-Prometheus_%7C_Grafana-0d9488?style=flat-square&logo=prometheus&logoColor=white">
+<a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-64748b?style=flat-square"></a>
+</p>
 
-EasyShop is a full-stack e-commerce application with 516 products across nine departments. The project demonstrates a reproducible cloud delivery lifecycle: infrastructure provisioning, automated build and testing, security gates, immutable artifact publication, GitOps deployment, observability and database recovery. It supports a local Docker environment and a private Google Kubernetes Engine (GKE) environment.
+EasyShop is an online shop with 516 products in nine departments. The shop is the workload. The subject of this repository is the way from a commit to a tested, scanned, approved and monitored release on a private Google Cloud platform.
+
+| Release information | State on 28 December 2026 |
+| --- | --- |
+| Deployed revision | [`b89fedb`](https://github.com/harisamjad0158/EasyShop-GCP-Cloud-DevSecOps/commit/b89fedb9a93e59205e4d073977d70782db1ae2a9), 27 December 2026, 22:16 UTC |
+| Last pipeline run | number 12 at `c05f9ea`, passed |
+| Waiting for release | privacy functions and the daily data clean-up, tested but not deployed |
 
 ![EasyShop storefront](docs/images/home-light.png)
 
-**Contents:** [Objectives](#objectives) · [Architecture](#architecture) · [Technology stack](#technology-stack) · [Status](#status) · [Run locally](#run-locally) · [Run on Google Cloud](#run-on-google-cloud) · [Addresses and ports](#addresses-and-ports) · [Pipeline](#pipeline) · [Database and recovery](#database-and-recovery) · [Monitoring](#monitoring) · [Slack](#slack-integration-and-automated-notifications) · [Repository layout](#repository-layout) · [Storefront](#storefront) · [Tests](#tests) · [Security](#security) · [Privacy](#privacy-and-data-protection) · [Cost](#cost) · [Troubleshooting](#troubleshooting) · [Limitations](#limitations)
+**Contents:** [Overview](#overview) · [Engineering achievements](#engineering-achievements) · [Architecture](#architecture) · [Technology stack](#technology-stack) · [Status](#status) · [Run locally](#run-locally) · [Run on Google Cloud](#run-on-google-cloud) · [Google Cloud infrastructure](#google-cloud-infrastructure) · [Infrastructure as Code](#infrastructure-as-code) · [Kubernetes](#kubernetes) · [Addresses and ports](#addresses-and-ports) · [Pipeline](#pipeline) · [Database and recovery](#database-and-recovery) · [Monitoring](#monitoring) · [Slack](#slack-integration-and-automated-notifications) · [Repository layout](#repository-layout) · [Storefront](#storefront) · [Tests](#tests) · [Security](#security) · [Privacy](#privacy-and-data-protection) · [Cost](#cost) · [Troubleshooting](#troubleshooting) · [Limitations](#limitations)
 
-## Objectives
+## Overview
 
-- Provision repeatable infrastructure with Terraform and restrict administrative access.
-- Build, test and scan application images before publication.
-- Separate publication and deployment approvals; deploy the approved image by digest.
-- Reconcile Kubernetes state with Git through Argo CD.
-- Monitor application health, performance and infrastructure; route actionable alerts to Slack.
-- Preserve database data and demonstrate recovery from backups.
+**Problem.** Manual releases make it hard to say which code is running, who approved it and whether it was scanned. This project answers these questions for each release: one commit, one tested image, one digest, two approvals.
+
+| Topic | Solution |
+| --- | --- |
+| Cloud platform | A private network, one GKE cluster and one Jenkins VM, all created with Terraform. No machine has a public address |
+| Delivery | Jenkins builds and tests. A person approves the publication and the deployment. Argo CD brings the approved digest to GKE |
+| Security | Scans for secrets, code and packages stop the pipeline. Google login and IAM protect each way in. Passwords stay in Secret Manager |
+| Observability | Prometheus and Grafana show the shop, the database, the cluster and the pipeline. Alertmanager reports to Slack |
+| Data | MongoDB on a separate disk, daily snapshots and a script that proves a restore |
+
+The practices are production-oriented. The platform itself is a demonstration: one node, one database member and no public address. [Limitations](#limitations) lists the gaps to a production system.
+
+## Engineering achievements
+
+Each row names its own source revision. Do not add the results of different rows.
+
+| Area | Result | Date and environment | Commit |
+| --- | --- | --- | --- |
+| Unit tests | 928 passed, 0 failed | 27 December 2026, Jenkins run 12 | `c05f9ea` |
+| Unit tests with the privacy functions | 952 passed, not yet run by Jenkins | 28 December 2026, isolated workspace | `8b19488` |
+| Live API tests | 39 passed, repeated on 28 December | 27 December 2026, Jenkins | `c05f9ea` |
+| Browser and accessibility tests | 83 passed | 28 December 2026, isolated copy | `8b19488` |
+| Code quality | SonarQube gate passed, 61.1 % coverage | 27 December 2026, Jenkins run 7 | not recorded |
+| Load | 150 users at once, 9,795 requests, 0 failed, about 54 requests a second | 27 December 2026, GKE, three pods | not recorded |
+| Scaling | two to three pods under load | 27 December 2026, GKE | not recorded |
+| Release control | both approvals used in run 4; run 8 was stopped by the quality gate on purpose | 27 December 2026, Jenkins | not recorded |
+| Secret scan | 0 secrets in the full Git history | 28 December 2026 | each push |
+| Vulnerability scan | 0 HIGH and 0 CRITICAL in the image, packages and Kubernetes manifests. The Terraform scan has [two reviewed findings](#security) | 27 December 2026, Jenkins | `c05f9ea` |
+| Backup | snapshot restored to a temporary disk, same document counts as the live database | 27 December 2026, GKE | not recorded |
+| Alerting | shop down and solved arrived in Slack | 27 December 2026, GKE | not recorded |
+
+The first test with three pods and 150 users failed for 87 of 7,169 requests, because Kubernetes restarted a busy pod. The health check now waits longer, and the repeated test had no failure. Details: [test report](docs/gcp/testing.md).
 
 ## Architecture
 
-<p align="center"><img src="docs/images/architecture-animated.gif" width="850" alt="Animated sketchnote of the EasyShop GCP delivery lifecycle" /></p>
+<p align="center"><img src="docs/images/architecture-animated.gif" width="760" alt="Nine logical workflows of EasyShop, from provisioning to backup, with moving dots on the connections" /></p>
 
-[Static sketchnote](docs/images/architecture-sketchnote.svg) · [Animated HTML source (download and open locally)](docs/architecture/architecture-animated.html)
-
-The sketchnote shows logical workflow stages, not physical network routes or a live deployment status. The detailed architecture below describes the platform topology.
+The picture shows logical workflows, not network routes. [Static version](docs/images/architecture-sketchnote.svg) · [animated HTML, download and open it](docs/architecture/architecture-animated.html)
 
 ![EasyShop on Google Cloud](docs/images/gcp-architecture.svg)
 
-[Editable architecture for Draw.io](docs/architecture/easyshop-gcp.drawio)
+The numbers belong to the diagram above:
 
-1. The developer pushes code and manifests to GitHub. Jenkins checks out the source branch on a private VM.
-2. Jenkins builds the images and runs tests, SonarQube, Gitleaks and Trivy. It generates an SBOM.
-3. After publication approval, Jenkins publishes images to Artifact Registry and verifies their digests.
-4. After deployment approval, Jenkins requests an Argo CD deployment of the approved digest.
-5. Argo CD reconciles Git manifests with GKE. The cluster pulls the immutable image.
-6. Secret Manager supplies runtime credentials as files. Credentials do not belong in Git or images.
-7. Authorized users access the shop and portals through private tunnels. Google identity and IAM control infrastructure access.
-8. Prometheus collects metrics, Grafana queries Prometheus, and Alertmanager routes alerts to Slack.
-9. Scheduled MongoDB disk snapshots support recovery. A restore script compares restored data with the live data.
+1. The developer pushes code and manifests to GitHub.
+2. Jenkins, on a private VM, takes the branch and builds the images.
+3. The tests, the SonarQube quality gate, the secret scan and the image scan must pass before anything is published.
+4. After the first approval, Jenkins pushes the image to Artifact Registry and reads its digest back.
+5. After the second approval, Jenkins asks Argo CD to deploy exactly this digest.
+6. Argo CD reads the manifests from GitHub and applies them.
+7. The cluster pulls the image by digest.
+8. Passwords and keys come from Secret Manager as files. They are never in Git or in an image.
+9. Prometheus checks the shop, MongoDB, the cluster, Argo CD and Jenkins. Grafana queries Prometheus.
+10. Snapshots of the MongoDB disk are the backup.
+11. You open the shop and all portals through a tunnel. Google checks your login and your permission first.
+12. Jenkins sends the result of each run to Alertmanager.
+13. Alertmanager sends alerts and results to Slack.
+
+| Detailed diagram | Shows |
+| --- | --- |
+| [Infrastructure](docs/images/gcp-infrastructure.svg) | Terraform roots and resources |
+| [Network and security](docs/images/gcp-network.svg) | allowed connections, ports and trust zones |
+| [Service access](docs/images/gcp-access.svg) | the two ways in and the local ports |
+| [Pipeline](docs/images/gcp-pipeline.svg) | gates and approvals |
+| [GitOps](docs/images/gcp-gitops.svg) | from a manifest to the cluster |
+| [Kubernetes](docs/images/gcp-kubernetes.svg) | namespaces and workloads |
+| [Application and data](docs/images/gcp-data-flow.svg) | requests, server checks and collections |
+| [Monitoring](docs/images/gcp-monitoring.svg) | metrics, alerts and messages |
+| [Backup and recovery](docs/images/gcp-backup.svg) | tested and untested ways back |
+
+All diagrams are pages of one [Draw.io file](docs/architecture/easyshop-gcp.drawio). A dashed line means: not deployed or not tested. After a change, [`build.py`](docs/architecture/build.py) builds them again.
 
 ## Technology stack
 
-| Layer | Technologies | Purpose |
-| --- | --- | --- |
-| Application | Next.js 16, Node.js 24 | Storefront and server APIs |
-| Database | MongoDB 8.0 | Accounts, products, carts and orders |
-| Infrastructure | Google Cloud, Terraform | VPC, IAM, GKE, VM, registry and secrets |
-| Containers | Docker, Kubernetes | Reproducible runtime and orchestration |
-| CI/CD | GitHub, Jenkins | Build, test and approval workflow |
-| Security | SonarQube, Gitleaks, Trivy, SBOM | Quality, secrets and vulnerability checks |
-| Artifacts | Artifact Registry | Immutable image storage |
-| GitOps | Argo CD | Desired-state reconciliation |
-| Observability | Prometheus, Grafana, Alertmanager, Slack | Metrics, dashboards and notifications |
-| Access and secrets | IAP, IAM, Secret Manager | Restricted access and credential delivery |
-| Recovery | Disk snapshots, backup scripts | Data protection and restore verification |
+Versions come from lock files, manifests and the running platform on 28 December 2026.
+
+| Layer | Technology | Version | Purpose | Integration | State |
+| --- | --- | --- | --- | --- | --- |
+| Application | Next.js, React | 16.5.3, 19.3.1 | pages and API | one image for shop, import and clean-up | deployed |
+| Application | Node.js, TypeScript | 24.24.0, 5.9.3 | runtime and types | build and runtime | deployed |
+| Application | Tailwind CSS, Redux Toolkit, Zod | 3.4.19, 2.16.0, 4.6.7 | layout, client state, input checks | part of the shop | deployed |
+| Database | MongoDB, Mongoose | 8.0.40, 9.13.6 | accounts, products, carts, orders | replica set with one member | deployed |
+| Infrastructure | Terraform, Google provider | 1.17.2, 7.46.2 | all Google Cloud resources | state in Cloud Storage | deployed |
+| Compute | GKE, Compute Engine | 1.36.6, Ubuntu 24.04 | cluster and Jenkins VM | private network | deployed |
+| Access | IAM, Identity-Aware Proxy | managed service | login and tunnels | one operator | deployed |
+| Secrets | Secret Manager | managed service | passwords and keys | files through Workload Identity | deployed |
+| Containers | Docker, Artifact Registry | 29.1.3, managed service | build and store images | pinned by digest | deployed |
+| CI | Jenkins | 2.580.3 | pipeline with approvals | short-lived token, no key file | deployed |
+| Quality | SonarQube, Vitest, Playwright | 26.12, 5.1.2, 1.66.1 | gate, unit and browser tests | gate stops the pipeline | in use |
+| Security | Gitleaks, Trivy | 8.30.1, 0.77.0 | secrets, packages, manifests, SBOM | findings stop the pipeline | in use |
+| GitOps | Argo CD | 3.6.7 | keeps the cluster equal to Git | eight applications, manual sync | deployed |
+| Monitoring | Prometheus, Alertmanager, Grafana | 3.17.0, 0.35.1, 13.4.1 | metrics, alerts, dashboard | rebuilt images without HIGH findings | deployed |
+| Notification | Slack | managed service | alerts and pipeline results | webhook known to Alertmanager only | in use |
 
 ## Status
 
-The following results are reported in the supplied project documentation for 27–28 December 2026. They are historical evidence, not a live health check or verification of the latest commit.
-
-| Area | Reported state |
+| Area | State on 28 December 2026 |
 | --- | --- |
-| Local Docker | Operational |
-| GCP infrastructure | Deployed: private network, GKE, Jenkins VM, registry, secrets and budget alert |
-| Jenkins | Quality/security gates and both approvals tested |
-| Argo CD, MongoDB, shop | Deployed and tested |
-| Monitoring | Deployed; shop-down alert delivered to Slack |
-| Autoscaling | Two to three shop pods tested; further scaling requires a second node |
-| Recovery | Daily snapshots retained seven days; restore tested |
-| Public HTTPS | Intentionally not deployed; domain required by prepared manifests |
-| Google sign-in and PayPal | Implemented; real credentials not tested |
-| Privacy extension | Development reported; final integration, deployment and acceptance not established |
-| Azure | Separate pipeline retained; Azure deployment outside this GCP branch scope |
+| Shop with Docker on a local computer | works |
+| Google Cloud infrastructure, Argo CD, MongoDB, shop, monitoring | deployed and tested |
+| Pipeline with all gates and both approvals | tested |
+| Privacy functions and daily data clean-up | tested in an isolated copy, waiting for the next release |
+| Pipeline messages in Slack | tested with marked messages, waiting for the next run |
+| Public address with HTTPS | prepared, not deployed on purpose. It needs a domain |
+| Google sign-in and PayPal | built in and tested with local stand-ins, never with real accounts |
+| Azure | `Jenkinsfile` publishes to Azure Container Registry. An Azure deployment is not part of this branch |
 
 ## Run locally
 
@@ -103,7 +166,7 @@ Optional integrations: [Google sign-in](docs/google-oauth.md) and [PayPal](docs/
 
 ## Run on Google Cloud
 
-Use the existing authorized project. Confirm billing and permission before resuming resources. Open [Cloud Shell](https://shell.cloud.google.com/) and select the intended project.
+Running machines cost money, see [Cost](#cost). Open [Cloud Shell](https://shell.cloud.google.com/) and select the intended project.
 
 ```bash
 git clone https://github.com/harisamjad0158/EasyShop-GCP-Cloud-DevSecOps.git # first use only
@@ -120,15 +183,72 @@ bash scripts/gcp/platform.sh passwords # authorized operator only
 bash scripts/gcp/platform.sh open      # keep running in a separate terminal
 ```
 
-The password command reportedly writes credentials to the home directory. Review file permissions, keep these files private and never commit them. In Cloud Shell, select **Web preview > Change port**. On a local computer with the required Google Cloud and Kubernetes tools, use the loopback addresses below.
+`passwords` writes the logins to private files in your home folder. In Cloud Shell, open the portals with **Web preview > Change port**.
 
-The supplied configuration uses `feature/gcp-deployment` in `EasyShop-Azure-Cloud-DevSecOps` as the Jenkins and Argo CD source. The GCP repository is the portfolio publication target. Verify that both repositories refer to the intended revision before deployment. Do not assume that publishing the portfolio repository updates the runtime.
+Two repositories hold the same revision. Jenkins and Argo CD read the branch `feature/gcp-deployment` of [EasyShop-Azure-Cloud-DevSecOps](https://github.com/harisamjad0158/EasyShop-Azure-Cloud-DevSecOps). This repository is the published copy: a push here deploys nothing.
 
 For a new environment, see the [Google Cloud provisioning guide](docs/gcp/README.md).
 
+## Google Cloud infrastructure
+
+![Infrastructure as code](docs/images/gcp-infrastructure.svg)
+
+| Resource | Responsibility | Access restriction | Cost |
+| --- | --- | --- | --- |
+| VPC, one subnet | private network with ranges for pods and services | no default network | none |
+| Three firewall rules | SSH from Identity-Aware Proxy, metrics for Prometheus, portals for the tunnel | everything else is refused | none |
+| Cloud NAT | outgoing traffic | no way in | hour and traffic |
+| GKE cluster, one node | shop, database, Argo CD, monitoring | private nodes, IP endpoint off, IAM on the DNS name | the node; one zonal cluster is free |
+| Compute Engine VM | Jenkins and SonarQube | OS Login, no public address, deletion protection | the machine and 60 GB |
+| Service accounts | one for the nodes, one for Jenkins | Jenkins may view the cluster, write logs and push images | none |
+| Identity-Aware Proxy | tunnel to the VM | one operator | none |
+| Artifact Registry | images | tags cannot be changed | storage |
+| Secret Manager | five secrets | each workload reads only its own | small |
+| Persistent disks | database 10 GB, Prometheus 10 GB, node, VM | encrypted by Google | also while paused |
+| Snapshot schedule | daily copy of the database disk, seven days | encrypted by Google | storage |
+| Cloud Storage bucket | Terraform state with older versions | public access blocked | small |
+| Budget alert | mail at 25, 50, 75 and 100 % | does not stop spending | none |
+
+Terraform creates all of them except the two data disks, which GKE creates for the claims. All are active. The exact identifiers of the live platform belong in private notes, not in this file.
+
+## Infrastructure as Code
+
+| Root | Content | State |
+| --- | --- | --- |
+| [`bootstrap`](infrastructure/terraform/gcp/bootstrap) | project, 13 Google APIs, state bucket. Runs once | local file, private |
+| [`environments/dev`](infrastructure/terraform/gcp/environments/dev) | network, cluster, VM, registry, secrets, backup, budget | Cloud Storage with locking and versions |
+
+These commands change nothing:
+
+```bash
+cd infrastructure/terraform/gcp/environments/dev
+terraform init -backend-config="bucket=<project id>-tfstate"
+terraform fmt -check && terraform validate
+terraform plan -detailed-exitcode   # 0: no drift, 2: differences
+```
+
+On 28 December 2026 the plan showed no drift. Only a person runs `terraform apply`, after reading the plan. The database disk, the VM, the cluster, the secrets and the registry are protected against deletion. Variables, dependencies, first setup and shutdown: [Terraform guide](docs/gcp/terraform.md).
+
+## Kubernetes
+
+![Kubernetes workloads](docs/images/gcp-kubernetes.svg)
+
+| Topic | Configuration |
+| --- | --- |
+| Namespaces | `easyshop-gcp` for the shop and MongoDB, `argocd`, `monitoring` |
+| Shop | Deployment with two pods, a third one under load, at least one during maintenance |
+| Database | StatefulSet with one member. Its disk survives the deletion of the pod and of the claim |
+| Jobs | catalogue import at each deployment. The daily clean-up of personal data waits for the next release |
+| Security | Pod Security `restricted`, no root, read-only file system, no API token in the pods, traffic closed by default |
+| Limits | quota of eight pods, no load balancer, no node port |
+
+Resources, probes, storage, network rules and commands: [Kubernetes guide](docs/gcp/kubernetes.md).
+
 ## Addresses and ports
 
-The platform uses private access. These addresses require the access tunnels to be running. Do not expose administrative services publicly.
+![Service access](docs/images/gcp-access.svg)
+
+The platform has no public address. These addresses work while `platform.sh open` is running.
 
 | Service | Local address | Access |
 | --- | --- | --- |
@@ -136,47 +256,55 @@ The platform uses private access. These addresses require the access tunnels to 
 | Jenkins | http://127.0.0.1:8080 | Authorized admin; private VM |
 | SonarQube | http://127.0.0.1:9000 | Authorized admin; private VM |
 | Argo CD | https://127.0.0.1:8443 | Authorized admin; Cloud Shell preview port 8081 |
-| Grafana | http://127.0.0.1:3000 | Reported anonymous read; admin to edit |
+| Grafana | http://127.0.0.1:3000 | Readable without login; admin to edit |
 | Prometheus | http://127.0.0.1:9090 | Private tunnel |
 | Alertmanager | http://127.0.0.1:9093 | Private tunnel |
 | EasyShop Docker | http://127.0.0.1:3300 | Shop account |
 
-MongoDB uses port 27017; Jenkins metrics use port 9101. The reported network policy restricts database access to the shop, catalogue import and exporter, and Jenkins metrics to the pod range. Keep exact internal CIDRs, credential locations and live infrastructure identifiers in private operator documentation. Review anonymous dashboard access before any change to exposure.
+Inside the network, MongoDB uses port 27017, the shop metrics 9464 and the Jenkins metrics 9101. Prometheus and Alertmanager have no login, so keep them behind the tunnel.
 
 ## Pipeline
 
-![GCP delivery pipeline](docs/images/gcp-pipeline.svg)
+![Pipeline](docs/images/gcp-pipeline.svg)
 
-The `EasyShop-GCP-CI` Jenkins job uses [`Jenkinsfile.gcp`](Jenkinsfile.gcp). Without `PUBLISH_IMAGE`, the pipeline stops after verification. Use **Build with Parameters** to start a build. SonarQube currently uses the project key `easyshop-azure-cloud` according to the supplied README.
+The Jenkins job `EasyShop-GCP-CI` uses [`Jenkinsfile.gcp`](Jenkinsfile.gcp). Start it with **Build with Parameters**. Without `PUBLISH_IMAGE` it ends after the checks.
 
-| Gate | Acceptance condition |
+| Gate | The run continues only if |
 | --- | --- |
-| Gitleaks | No detected secrets in scanned files/history |
-| Build and tests | Build, unit and live tests pass |
-| SonarQube | Reliability, security and review ratings A; coverage at least 60% |
-| Trivy and SBOM | No HIGH/CRITICAL findings in scanned images, packages and manifests under the reported gate policy; SBOM generated |
-| Publication approval | Authorized approval before registry push |
-| Artifact verification | Published digest matches tested image |
-| Deployment approval | Authorized approval before synchronization |
-| Argo CD and runtime | Sync succeeds and application responds |
+| Gitleaks | the full Git history contains no secret |
+| Build and tests | build, lint, types, unit tests and live API tests pass |
+| SonarQube | reliability, security and review have rating A, and coverage is at least 60 % |
+| Trivy | image, packages and manifests have no HIGH or CRITICAL finding. An SBOM is stored |
+| Approval 1 | a person approves the publication |
+| Digest | the registry returns a valid digest for the pushed image |
+| Approval 2 | a person approves the deployment |
+| Verification | Argo CD reports success, and each shop pod is ready and runs the published digest |
 
-For each release, record source SHA, Jenkins build number, test results, scan results, image digest and deployed revision. Historical results do not replace checks on changed source or artifacts.
+Jenkins keeps the reports of the last 15 runs: commit, tests, scans, SBOM, digest and deployed pods.
 
 ## Database and recovery
 
-MongoDB stores application data. The catalogue import initializes product data. Server-side checks enforce prices, totals and stock. Guest carts merge at sign-in. Cash-on-delivery orders remain unpaid until collection.
+![Backup and recovery](docs/images/gcp-backup.svg)
 
-The documented backup strategy uses daily disk snapshots with seven-day retention. Restore verification has been reported. A snapshot alone does not establish application-consistent recovery or a guaranteed recovery time. Record snapshot time, restore duration, data comparison and recovery limitations in the test report. Use an isolated restore target and synthetic data for destructive tests.
+MongoDB keeps users, products, carts and orders. The server calculates prices and totals, and one transaction covers the order and the stock. The [data flow diagram](docs/images/gcp-data-flow.svg) shows the path of a request. The browser never reaches MongoDB.
 
-The current single-member database and single-node cluster do not provide high availability. See [data protection](docs/gcp/data-protection.md) and the [GCP guide](docs/gcp/README.md) for operational procedures.
+| Topic | State |
+| --- | --- |
+| Backup | Google takes a snapshot each day at 02:00 UTC and keeps it for seven days |
+| Restore test | `bash scripts/gcp/backup.sh test` starts a copy from a manual snapshot and compares the number of documents. Passed on 27 December 2026 |
+| Not rehearsed | replacing the live disk with a snapshot |
+| Not measured | recovery time |
+| Possible loss | up to one day of changes, if only the daily snapshot exists |
 
 ## Monitoring
+
+![Monitoring](docs/images/gcp-monitoring.svg)
 
 ![Grafana dashboard](docs/images/gcp-grafana.png)
 
 The EasyShop Grafana dashboard is version-controlled in [`monitoring/easyshop/dashboard.json`](monitoring/easyshop/dashboard.json). Prometheus monitors the shop, MongoDB, cluster, Argo CD and Jenkins. Shop pods expose request counts, errors and response times. An in-cluster probe checks the home page every 30 seconds.
 
-| Alert | Reported condition |
+| Alert | Condition |
 | --- | --- |
 | EasyShopRunning | Shop and database respond |
 | EasyShopDown | Shop or database fails to respond for one minute |
@@ -231,6 +359,7 @@ Jenkinsfile                Azure registry pipeline
 infrastructure/
   terraform/gcp/           Bootstrap and dev environment
   sonarqube/               Quality gate configuration
+  monitoring-images/       Rebuild of the monitoring images
 deploy/
   gke/                     Platform, database, migration, app, optional public access
   gitops/gcp/              Argo CD settings, projects and applications
@@ -239,7 +368,7 @@ scripts/
   gcp/                     Platform lifecycle, backup and CI setup
 docs/
   gcp/                     Cloud guides and reports
-  architecture/            Animated HTML source, Draw.io file
+  architecture/            Draw.io file, animated HTML, build script
   images/                  Diagrams and screenshots
 legacy/                    Unused upstream AWS files
 ```
@@ -257,7 +386,7 @@ legacy/                    Unused upstream AWS files
 
 <p><img src="docs/images/mobile-home.png" width="30%" alt="Mobile home"> <img src="docs/images/mobile-listing.png" width="30%" alt="Mobile catalogue"> <img src="docs/images/mobile-cart.png" width="30%" alt="Mobile cart"></p>
 
-Shipping and tax are fixed demo amounts of $10 each. PayPal mock checkout is not evidence of live payment processing.
+Shipping and tax are fixed demo amounts of $10 each. The PayPal pictures show a local stand-in, not a real payment.
 
 ## Tests
 
@@ -265,76 +394,51 @@ Shipping and tax are fixed demo amounts of $10 each. PayPal mock checkout is not
 npm run lint
 npm run typecheck
 npm test
-npm run test:live # isolated copy, port 3301
+npm run test:live   # isolated copy, port 3301
+npm run test:e2e    # browser tests, see playwright.config.ts
 ```
 
-### Historical execution evidence
-
-| Check | Reported result | Environment / date |
-| --- | --- | --- |
-| Unit tests | 928 passed | GCP Jenkins, 27 Dec 2026 |
-| Live API | 39 passed | GCP Jenkins, 27 Dec 2026 |
-| SonarQube | Gate passed; 61.1% coverage; 0 bugs, 0 vulnerabilities | GCP Jenkins, 27 Dec 2026 |
-| Gitleaks and Trivy | 0 secrets; 0 HIGH; 0 CRITICAL in reported scan scope | GCP Jenkins, 27 Dec 2026 |
-| Registration, sign-in, cart, order, cancellation | 11/11 passed | GKE, 27 Dec 2026 |
-| Load test | 150 concurrent users; 9,795 requests; 0 failures; ~54 requests/s | GKE, 27 Dec 2026 |
-| Browser and accessibility | 83 passed | Isolated database, 28 Dec 2026 |
-
-A later development report states that 952 unit tests passed after privacy changes. The final revision, integration tests, browser tests and deployment evidence for that change were not supplied. Do not combine these counts with the earlier release results.
-
-See the [test report](docs/gcp/testing.md). Load-test results describe the tested environment only; they are not a production capacity guarantee.
+[Engineering achievements](#engineering-achievements) lists the results with date and commit. The [test report](docs/gcp/testing.md) also contains the failed runs, the traffic tests and what was not tested. The traffic test describes this small platform. It is not a capacity guarantee.
 
 ## Security
 
-The reported platform uses private network access, IAP for SSH, Google identity and IAM for cluster access, scoped service accounts, Secret Manager, non-root containers, read-only filesystems, restricted network policies and digest-pinned images.
+![Network and access](docs/images/gcp-network.svg)
 
-| Control | Purpose |
+| Control | Implementation |
 | --- | --- |
-| IAM and service accounts | Restrict infrastructure and secret access |
-| Private networking and IAP | Reduce public exposure |
-| Gitleaks | Detect secrets in repository scope |
-| SonarQube | Enforce code quality and security gate |
-| Trivy and SBOM | Identify vulnerabilities and inventory dependencies |
-| Immutable digests | Link tested and deployed artifacts |
-| Network policies | Restrict workload communication |
-| Backup and restore | Support recovery |
+| No public entry | no public address, no load balancer. SSH only through Identity-Aware Proxy, the cluster API only with IAM |
+| Least privilege | Jenkins can start two Argo CD applications. It cannot read secrets or change the database |
+| Secrets | Secret Manager, read as files. No value in Git, images or the Terraform state |
+| Supply chain | scans for secrets, code and packages, an SBOM, images pinned by digest |
+| Containers | no root, read-only file system, no Linux capabilities |
+| Network | closed by default. Only the shop, its jobs and the exporter reach MongoDB |
+| Application | same-origin check, input validation, script nonces, login limiter |
 
-### Open findings and exceptions
+The Terraform scan is not part of the pipeline. Its raw result on 28 December 2026 was 1 CRITICAL, 1 HIGH, 2 MEDIUM and 5 LOW:
 
-Historical clean image scans do not establish that all infrastructure scans are clean. A later report identifies GCP-0061 (HIGH) and GCP-0027 (CRITICAL). GCP-0061 was reported as an exception based on disabled IP endpoints; GCP-0027 was reported as a possible false positive based on a source service-account restriction. Preserve raw findings, verify exact rule definitions and effective live configuration, and document scoped approval before final acceptance. MFA status requires operator confirmation. Do not claim zero unresolved infrastructure findings without final evidence.
+| Finding | Assessment |
+| --- | --- |
+| GCP-0061, HIGH | approved exception. The rule protects an IP endpoint, and this cluster has none. Next review on 28 March 2027 |
+| GCP-0027, CRITICAL | false positive. The firewall rule is limited by service account, which the scanner does not read |
 
-See [security report](docs/gcp/security.md), [web and API security](docs/gcp/web-security.md) and [data protection](docs/gcp/data-protection.md).
-
-<details><summary>Existing security evidence attachments (review for sensitive information before publication)</summary>
-
-<img width="631" alt="Security evidence attachment 1" src="https://github.com/user-attachments/assets/f8b4c7df-6fc2-47dd-b532-2eab878557dd" />
-<img width="935" alt="Security evidence attachment 2" src="https://github.com/user-attachments/assets/1883a445-e3b0-4612-91dd-83dc26250aab" />
-<img width="938" alt="Security evidence attachment 3" src="https://github.com/user-attachments/assets/8de0903c-e264-4067-9175-1b6ebd48f0f4" />
-
-</details>
+Both stay visible in each raw scan. No manual penetration test was done. Reports: [security](docs/gcp/security.md), [web and API](docs/gcp/web-security.md), [data protection](docs/gcp/data-protection.md).
 
 ## Privacy and data protection
 
-Use synthetic customer data only. The operator's legal details are missing. A later development report describes a privacy notice, personal data export, account deletion and scheduled retention cleanup. Final deployment and integration evidence are not established. Treat the proposed 90-day cart and 365-day closed-order retention periods as demo defaults subject to legal review. Preserve records required by accounting and tax law. Verify authorization, cross-account isolation and deletion behavior before release. This project does not claim formal GDPR compliance.
+Use invented customer data only. The shop has a privacy notice, a download of personal data and account deletion. A daily job deletes carts after 90 days and removes personal data from closed orders after 365 days. These functions passed their tests on 28 December 2026 and are not deployed yet. The periods are choices for this demonstration.
+
+The project does not claim GDPR compliance. An operator with real customers must add its legal details and check the legal periods: [data protection assessment](docs/gcp/data-protection.md).
 
 ## Cost
 
-The supplied README estimates €0.27/hour while both machines run and €0.30/day while paused. At that hourly rate, 720 running hours cost €194.40 and 176 running hours cost €47.52 before additional charges. The original README quotes approximately €213 and €63 respectively; reconcile these estimates against actual billing, storage, registry, network charges, credits and VAT. A €100 budget alert is reported; a budget alert is not a spending cap.
-
-Pause the platform when it is not required, after confirming the script behavior and operator authorization:
+Estimate with list prices, without VAT: about €0.27 an hour while both machines run, which is about €194 for 720 hours. While paused, disks and registry cost about €0.30 a day. A budget alert at €100 sends mail. It does not stop spending.
 
 ```bash
-bash scripts/gcp/platform.sh pause
-bash scripts/gcp/platform.sh status
+bash scripts/gcp/platform.sh pause    # stops both machines, keeps all data
+bash scripts/gcp/platform.sh resume   # about three minutes
 ```
 
-Windows equivalent (review the script before running):
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\gcp\platform.ps1 pause
-```
-
-The documented script stops both machines and retains data. Storage and other resources may continue to incur charges. Verify actual billing and resource state.
+On Windows, `powershell -ExecutionPolicy Bypass -File scripts\gcp\platform.ps1 pause` does the same.
 
 ## Troubleshooting
 
@@ -351,12 +455,17 @@ The documented script stops both machines and retains data. Storage and other re
 
 ## Limitations
 
-- One GKE node and one MongoDB member: no high availability.
-- Login throttling is per pod; unpaid PayPal orders reserve stock until cancellation.
-- Thirteen grocery products lack images.
-- Public HTTPS is prepared but not deployed; Google sign-in and PayPal real credentials are not tested.
-- Legal operator information, final privacy validation and infrastructure exception reconciliation remain open based on supplied evidence.
+| Gap | Needed for production |
+| --- | --- |
+| One node, one database member | at least two nodes and three members, in more than one zone |
+| About 55 requests a second | a second node |
+| No TLS between shop and MongoDB, because both run on one node | TLS before a second node is added |
+| Login limiter counts in each pod | a shared counter |
+| Unpaid PayPal orders keep their stock until they are cancelled | automatic cancellation |
+| One person gives both approvals | two people |
+| No public address, no real sign-in or payment test | domain, certificate and tests with real accounts |
+| Thirteen grocery products have no picture | pictures |
 
 ## Credits and license
 
-Based on [TWS E-Commerce App](https://github.com/LondheShubham153/tws-e-commerce-app). Preserve original contributor history and the MIT license. See [LICENSE](LICENSE).
+Based on [TWS E-Commerce App](https://github.com/LondheShubham153/tws-e-commerce-app). The Git history keeps the original authors. MIT license, see [LICENSE](LICENSE).

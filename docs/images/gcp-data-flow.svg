@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1490 640" role="img" aria-label="Application and data flow" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker><style>.bg{fill:#fff}.zone{fill:#f8fafc;stroke-width:1.5}.box{fill:#fff;stroke:#94a3b8;stroke-width:1.2}.h{fill:#0f2a47;font-size:17px;font-weight:600}.s{fill:#475569;font-size:14px}.z{font-size:16px;font-weight:600}.f{fill:none;stroke-width:2;marker-end:url(#a)}.c text{text-anchor:middle}.n{fill:#0f2a47}.k{fill:#fff;font-size:14px;font-weight:700;text-anchor:middle}</style></defs>
+<rect class="bg" width="1490" height="640"/><text x="30" y="44" class="h" style="font-size:24px">Application and data flow</text><text x="30" y="68" class="s">The browser never talks to MongoDB. Prices, totals and stock come from the server.</text>
+<rect class="zone" x="290" y="90" width="660" height="480" rx="8" stroke="#0d9488"/><text x="306" y="116" class="z" fill="#0d9488">Shop pod: Next.js 16 on Node.js 24</text>
+<rect class="zone" x="1010" y="90" width="450" height="300" rx="8" stroke="#1d6fb8"/><text x="1026" y="116" class="z" fill="#1d6fb8">MongoDB 8.0, replica set with one member</text>
+<rect class="zone" x="1010" y="420" width="450" height="150" rx="8" stroke="#b45309"/><text x="1026" y="446" class="z" fill="#b45309">Outside services, not connected on Google Cloud</text>
+<g class="c">
+<rect class="box" x="30" y="250" width="200" height="70" rx="6"/><text class="h" x="130" y="280">Customer</text><text class="s" x="130" y="302">browser, private tunnel</text>
+<rect class="box" x="320" y="140" width="270" height="70" rx="6"/><text class="h" x="455" y="170">Pages</text><text class="s" x="455" y="192">server rendering, CSP nonce</text>
+<rect class="box" x="650" y="140" width="270" height="70" rx="6"/><text class="h" x="785" y="170">Catalogue</text><text class="s" x="785" y="192">search, filters, suggestions</text>
+<rect class="box" x="320" y="250" width="270" height="70" rx="6"/><text class="h" x="455" y="280">API routes</text><text class="s" x="455" y="302">origin and input checks</text>
+<rect class="box" x="650" y="250" width="270" height="70" rx="6"/><text class="h" x="785" y="280">Cart and orders</text><text class="s" x="785" y="302">prices, stock, no double orders</text>
+<rect class="box" x="320" y="360" width="270" height="70" rx="6"/><text class="h" x="455" y="390">Session</text><text class="s" x="455" y="412">signed cookie, 30 days</text>
+<rect class="box" x="650" y="360" width="270" height="70" rx="6" style="stroke:#b45309;stroke-dasharray:6 5"/><text class="h" x="785" y="390">Privacy functions</text><text class="s" x="785" y="412">export, deletion, not live yet</text>
+<rect class="box" x="320" y="470" width="270" height="70" rx="6"/><text class="h" x="455" y="500">Metrics</text><text class="s" x="455" y="522">port 9464, Prometheus only</text>
+<rect class="box" x="650" y="470" width="270" height="70" rx="6"/><text class="h" x="785" y="500">Secret files</text><text class="s" x="785" y="522">signing key, database address</text>
+<rect class="box" x="1030" y="140" width="200" height="70" rx="6"/><text class="h" x="1130" y="170">products</text><text class="s" x="1130" y="192">516, with stock</text>
+<rect class="box" x="1240" y="140" width="200" height="70" rx="6"/><text class="h" x="1340" y="170">carts</text><text class="s" x="1340" y="192">one for each account</text>
+<rect class="box" x="1030" y="270" width="200" height="70" rx="6"/><text class="h" x="1130" y="300">users</text><text class="s" x="1130" y="322">bcrypt hash, wishlist</text>
+<rect class="box" x="1240" y="270" width="200" height="70" rx="6"/><text class="h" x="1340" y="300">orders</text><text class="s" x="1340" y="322">items, address, state</text>
+<rect class="box" x="1030" y="475" width="200" height="70" rx="6" style="stroke:#b45309;stroke-dasharray:6 5"/><text class="h" x="1130" y="505">Google sign-in</text><text class="s" x="1130" y="527">local stand-in tested</text>
+<rect class="box" x="1240" y="475" width="200" height="70" rx="6" style="stroke:#b45309;stroke-dasharray:6 5"/><text class="h" x="1340" y="505">PayPal</text><text class="s" x="1340" y="527">local stand-in tested</text>
+</g>
+<path class="f" stroke="#1d6fb8" d="M230 270H260V175H318"/><circle class="n" cx="260" cy="215" r="12"/><text class="k" x="260" y="220">1</text>
+<path class="f" stroke="#1d6fb8" d="M230 295H318"/><circle class="n" cx="274" cy="295" r="12"/><text class="k" x="274" y="300">2</text>
+<path class="f" stroke="#0d9488" d="M590 285H648"/><circle class="n" cx="619" cy="285" r="12"/><text class="k" x="619" y="290">3</text>
+<path class="f" stroke="#0d9488" d="M455 320V358"/><circle class="n" cx="485" cy="339" r="12"/><text class="k" x="485" y="344">4</text>
+<path class="f" stroke="#0d9488" d="M590 175H648"/><circle class="n" cx="619" cy="175" r="12"/><text class="k" x="619" y="180">5</text>
+<path class="f" stroke="#0d9488" d="M920 175H1008"/><circle class="n" cx="965" cy="175" r="12"/><text class="k" x="965" y="180">6</text>
+<path class="f" stroke="#0d9488" d="M920 285H1008"/><circle class="n" cx="965" cy="285" r="12"/><text class="k" x="965" y="290">7</text>
+<path class="f" stroke="#b45309" d="M950 505H1008" stroke-dasharray="6 5"/><circle class="n" cx="979" cy="484" r="12"/><text class="k" x="979" y="489">8</text>
+<path d="M30 619h34" stroke="#1d6fb8" stroke-width="3"/><text class="s" x="72" y="624">HTTP through the tunnel</text><path d="M266.20000000000005 619h34" stroke="#0d9488" stroke-width="3"/><text class="s" x="308.20000000000005" y="624">inside the pod, and MongoDB protocol with login</text><path d="M680.0 619h34" stroke="#b45309" stroke-width="3" stroke-dasharray="6 5"/><text class="s" x="722.0" y="624">not live on Google Cloud</text>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1490 560" role="img" aria-label="Backup and recovery" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker><style>.bg{fill:#fff}.zone{fill:#f8fafc;stroke-width:1.5}.box{fill:#fff;stroke:#94a3b8;stroke-width:1.2}.h{fill:#0f2a47;font-size:17px;font-weight:600}.s{fill:#475569;font-size:14px}.z{font-size:16px;font-weight:600}.f{fill:none;stroke-width:2;marker-end:url(#a)}.c text{text-anchor:middle}.n{fill:#0f2a47}.k{fill:#fff;font-size:14px;font-weight:700;text-anchor:middle}</style></defs>
+<rect class="bg" width="1490" height="560"/><text x="30" y="44" class="h" style="font-size:24px">Backup and recovery</text><text x="30" y="68" class="s">The restore test reads a copy. It never touches the live database.</text>
+<rect class="zone" x="30" y="340" width="1430" height="160" rx="8" stroke="#64748b"/><text x="46" y="366" class="z" fill="#64748b">Everything else can be built again</text>
+<g class="c">
+<rect class="box" x="30" y="190" width="250" height="70" rx="6"/><text class="h" x="155" y="220">MongoDB disk</text><text class="s" x="155" y="242">10 GB, encrypted</text>
+<rect class="box" x="390" y="110" width="290" height="70" rx="6"/><text class="h" x="535" y="140">Daily snapshot</text><text class="s" x="535" y="162">02:00 UTC, kept for 7 days</text>
+<rect class="box" x="390" y="240" width="290" height="70" rx="6"/><text class="h" x="535" y="270">Snapshot by hand</text><text class="s" x="535" y="292">kept until you delete it</text>
+<rect class="box" x="790" y="240" width="290" height="70" rx="6"/><text class="h" x="935" y="270">Temporary disk and pod</text><text class="s" x="935" y="292">read-only copy, deleted after</text>
+<rect class="box" x="1190" y="240" width="270" height="70" rx="6"/><text class="h" x="1325" y="270">Compare</text><text class="s" x="1325" y="292">counts equal on 27 December</text>
+<rect class="box" x="790" y="110" width="290" height="70" rx="6" style="stroke:#b45309;stroke-dasharray:6 5"/><text class="h" x="935" y="140">Replace the live disk</text><text class="s" x="935" y="162">by hand, not rehearsed</text>
+<rect class="box" x="50" y="390" width="330" height="70" rx="6"/><text class="h" x="215" y="420">Git</text><text class="s" x="215" y="442">Terraform, manifests, dashboards</text>
+<rect class="box" x="400" y="390" width="330" height="70" rx="6"/><text class="h" x="565" y="420">State bucket</text><text class="s" x="565" y="442">older versions are kept</text>
+<rect class="box" x="750" y="390" width="330" height="70" rx="6"/><text class="h" x="915" y="420">Artifact Registry</text><text class="s" x="915" y="442">tagged images are never deleted</text>
+<rect class="box" x="1100" y="390" width="340" height="70" rx="6"/><text class="h" x="1270" y="420">Catalogue file</text><text class="s" x="1270" y="442">516 products, imported by a job</text>
+</g>
+<path class="f" stroke="#1d6fb8" d="M280 215H335V145H388"/><circle class="n" cx="335" cy="180" r="12"/><text class="k" x="335" y="185">1</text>
+<path class="f" stroke="#1d6fb8" d="M280 235H335V275H388"/><circle class="n" cx="335" cy="262" r="12"/><text class="k" x="335" y="267">2</text>
+<path class="f" stroke="#0d9488" d="M680 275H788"/><circle class="n" cx="735" cy="275" r="12"/><text class="k" x="735" y="280">3</text>
+<path class="f" stroke="#0d9488" d="M1080 275H1188"/><circle class="n" cx="1135" cy="275" r="12"/><text class="k" x="1135" y="280">4</text>
+<path class="f" stroke="#b45309" d="M680 145H788" stroke-dasharray="6 5"/><circle class="n" cx="735" cy="145" r="12"/><text class="k" x="735" y="150">5</text>
+<path d="M30 539h34" stroke="#1d6fb8" stroke-width="3"/><text class="s" x="72" y="544">backup</text><path d="M140.4 539h34" stroke="#0d9488" stroke-width="3"/><text class="s" x="182.4" y="544">tested restore</text><path d="M310.0 539h34" stroke="#b45309" stroke-width="3" stroke-dasharray="6 5"/><text class="s" x="352.0" y="544">described, not tested</text>
+</svg>

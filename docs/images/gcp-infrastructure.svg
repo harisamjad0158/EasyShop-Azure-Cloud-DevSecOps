@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1490 590" role="img" aria-label="Infrastructure as code" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker><style>.bg{fill:#fff}.zone{fill:#f8fafc;stroke-width:1.5}.box{fill:#fff;stroke:#94a3b8;stroke-width:1.2}.h{fill:#0f2a47;font-size:17px;font-weight:600}.s{fill:#475569;font-size:14px}.z{font-size:16px;font-weight:600}.f{fill:none;stroke-width:2;marker-end:url(#a)}.c text{text-anchor:middle}.n{fill:#0f2a47}.k{fill:#fff;font-size:14px;font-weight:700;text-anchor:middle}</style></defs>
+<rect class="bg" width="1490" height="590"/><text x="30" y="44" class="h" style="font-size:24px">Infrastructure as code</text><text x="30" y="68" class="s">Two Terraform roots. An arrow means: is used by.</text>
+<rect class="zone" x="30" y="90" width="320" height="440" rx="8" stroke="#64748b"/><text x="46" y="116" class="z" fill="#64748b">Root 1: bootstrap, local state</text>
+<rect class="zone" x="390" y="90" width="1070" height="440" rx="8" stroke="#1d6fb8"/><text x="406" y="116" class="z" fill="#1d6fb8">Root 2: environments/dev, state in the bucket</text>
+<g class="c">
+<rect class="box" x="50" y="140" width="280" height="70" rx="6"/><text class="h" x="190" y="170">Project</text><text class="s" x="190" y="192">no default network</text>
+<rect class="box" x="50" y="270" width="280" height="70" rx="6"/><text class="h" x="190" y="300">Google APIs</text><text class="s" x="190" y="322">13 services</text>
+<rect class="box" x="50" y="400" width="280" height="70" rx="6"/><text class="h" x="190" y="430">State bucket</text><text class="s" x="190" y="452">versions, no public access</text>
+<rect class="box" x="410" y="140" width="230" height="70" rx="6"/><text class="h" x="525" y="170">VPC and subnet</text><text class="s" x="525" y="192">ranges for pods, services</text>
+<rect class="box" x="675" y="140" width="230" height="70" rx="6"/><text class="h" x="790" y="170">Cloud NAT</text><text class="s" x="790" y="192">outgoing traffic only</text>
+<rect class="box" x="940" y="140" width="230" height="70" rx="6"/><text class="h" x="1055" y="170">Firewall</text><text class="s" x="1055" y="192">SSH, metrics, portals</text>
+<rect class="box" x="1205" y="140" width="235" height="70" rx="6"/><text class="h" x="1322" y="170">IAP and OS Login</text><text class="s" x="1322" y="192">one operator</text>
+<rect class="box" x="410" y="270" width="230" height="70" rx="6"/><text class="h" x="525" y="300">GKE cluster</text><text class="s" x="525" y="322">zonal, private nodes</text>
+<rect class="box" x="675" y="270" width="230" height="70" rx="6"/><text class="h" x="790" y="300">Node pool</text><text class="s" x="790" y="322">one e2-standard-4</text>
+<rect class="box" x="940" y="270" width="230" height="70" rx="6"/><text class="h" x="1055" y="300">Jenkins VM</text><text class="s" x="1055" y="322">e2-standard-4, 60 GB</text>
+<rect class="box" x="1205" y="270" width="235" height="70" rx="6"/><text class="h" x="1322" y="300">Service accounts</text><text class="s" x="1322" y="322">nodes, Jenkins</text>
+<rect class="box" x="410" y="400" width="230" height="70" rx="6"/><text class="h" x="525" y="430">Secret Manager</text><text class="s" x="525" y="452">five secrets, no values</text>
+<rect class="box" x="675" y="400" width="230" height="70" rx="6"/><text class="h" x="790" y="430">Artifact Registry</text><text class="s" x="790" y="452">tags cannot change</text>
+<rect class="box" x="940" y="400" width="230" height="70" rx="6"/><text class="h" x="1055" y="430">Snapshot schedule</text><text class="s" x="1055" y="452">daily, seven days</text>
+<rect class="box" x="1205" y="400" width="235" height="70" rx="6"/><text class="h" x="1322" y="430">Budget alert</text><text class="s" x="1322" y="452">mail only, no limit</text>
+</g>
+<path class="f" stroke="#64748b" d="M190 210V268"/><circle class="n" cx="190" cy="238" r="12"/><text class="k" x="190" y="243">1</text>
+<path class="f" stroke="#64748b" d="M190 340V398"/><circle class="n" cx="190" cy="368" r="12"/><text class="k" x="190" y="373">2</text>
+<path class="f" stroke="#1d6fb8" d="M330 435H388"/><circle class="n" cx="358" cy="435" r="12"/><text class="k" x="358" y="440">3</text>
+<path class="f" stroke="#1d6fb8" d="M640 175H673"/><circle class="n" cx="656" cy="156" r="12"/><text class="k" x="656" y="161">4</text>
+<path class="f" stroke="#1d6fb8" d="M525 210V268"/><circle class="n" cx="525" cy="238" r="12"/><text class="k" x="525" y="243">5</text>
+<path class="f" stroke="#1d6fb8" d="M640 305H673"/><circle class="n" cx="656" cy="286" r="12"/><text class="k" x="656" y="291">6</text>
+<path class="f" stroke="#0d9488" d="M525 340V398"/><circle class="n" cx="525" cy="368" r="12"/><text class="k" x="525" y="373">7</text>
+<path class="f" stroke="#1d6fb8" d="M1055 210V268"/><circle class="n" cx="1055" cy="238" r="12"/><text class="k" x="1055" y="243">8</text>
+<path class="f" stroke="#0d9488" d="M1205 305H1172"/><circle class="n" cx="1188" cy="286" r="12"/><text class="k" x="1188" y="291">9</text>
+<path class="f" stroke="#0d9488" d="M1322 210V228H1110V268"/><circle class="n" cx="1220" cy="228" r="12"/><text class="k" x="1220" y="233">10</text>
+<path d="M30 569h34" stroke="#64748b" stroke-width="3"/><text class="s" x="72" y="574">bootstrap, run once</text><path d="M236.6 569h34" stroke="#1d6fb8" stroke-width="3"/><text class="s" x="278.6" y="574">network, compute, state</text><path d="M472.8 569h34" stroke="#0d9488" stroke-width="3"/><text class="s" x="514.8" y="574">identity and access</text>
+</svg>

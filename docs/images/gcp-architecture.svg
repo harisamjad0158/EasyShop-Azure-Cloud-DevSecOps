@@ -1,37 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 940" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 976" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
 <title id="t">EasyShop on Google Cloud</title>
 <desc id="d">A push to GitHub is checked by Jenkins on a private VM, published to Artifact Registry and deployed by Argo CD to a private GKE cluster with the shop, MongoDB and monitoring. All portals are reached through an authenticated tunnel. Alertmanager sends alerts and pipeline results to Slack.</desc>
 <defs>
 <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
 <style>
-.bg{fill:#101827}.zone{fill:#0b1220;stroke-width:1.5}.box{fill:#1e293b;stroke:#64748b;stroke-width:1.2}
-.h{fill:#f1f5f9;font-size:17px;font-weight:600}.s{fill:#cbd5e1;font-size:14px}.z{font-size:16px;font-weight:600}
-.f{fill:none;stroke:#38bdf8;stroke-width:2;marker-end:url(#a)}.g{stroke:#34d399}.m{stroke:#c4b5fd}.u{stroke:#fbbf24}.k{stroke:#fb7185}
-.n circle{fill:#f1f5f9}.n text{fill:#101827;font-size:14px;font-weight:700;text-anchor:middle}.c text{text-anchor:middle}
+.bg{fill:#ffffff}.zone{fill:#f8fafc;stroke-width:1.5}.box{fill:#ffffff;stroke:#94a3b8;stroke-width:1.2}
+.h{fill:#0f2a47;font-size:17px;font-weight:600}.s{fill:#475569;font-size:14px}.z{font-size:16px;font-weight:600}
+.f{fill:none;stroke:#1d6fb8;stroke-width:2;marker-end:url(#a)}.g{stroke:#0d9488}.m{stroke:#64748b}.u{stroke:#b45309}.k{stroke:#be185d}
+.n circle{fill:#0f2a47}.n text{fill:#ffffff;font-size:14px;font-weight:700;text-anchor:middle}.c text{text-anchor:middle}
 </style></defs>
-<rect class="bg" width="1500" height="940"/>
+<rect class="bg" width="1500" height="976"/>
 <text x="30" y="44" class="h" font-size="24" style="font-size:24px">EasyShop on Google Cloud</text>
 <text x="30" y="68" class="s">Private by design: no machine and no service has a public address</text>
-<rect class="zone" x="270" y="86" width="1205" height="830" rx="10" stroke="#38bdf8"/>
-<text x="286" y="110" class="z" fill="#7dd3fc">Google Cloud, europe-west1</text>
+<rect class="zone" x="270" y="86" width="1205" height="830" rx="10" stroke="#1d6fb8"/>
+<text x="286" y="110" class="z" fill="#1d6fb8">Google Cloud, europe-west1</text>
 <rect class="zone" x="290" y="140" width="350" height="470" rx="8" stroke="#94a3b8"/>
-<text x="306" y="166" class="z" fill="#e2e8f0">Jenkins VM</text>
+<text x="306" y="166" class="z" fill="#475569">Jenkins VM</text>
 <rect class="zone" x="960" y="140" width="495" height="760" rx="8" stroke="#94a3b8"/>
-<text x="976" y="166" class="z" fill="#e2e8f0">Private GKE cluster</text>
-<rect class="zone" x="980" y="290" width="455" height="320" rx="8" stroke="#34d399"/>
-<text x="996" y="316" class="z" fill="#6ee7b7">Namespace easyshop-gcp</text>
-<rect class="zone" x="980" y="640" width="455" height="244" rx="8" stroke="#c4b5fd"/>
-<text x="996" y="666" class="z" fill="#ddd6fe">Namespace monitoring</text>
+<text x="976" y="166" class="z" fill="#475569">Private GKE cluster</text>
+<rect class="zone" x="980" y="290" width="455" height="320" rx="8" stroke="#0d9488"/>
+<text x="996" y="316" class="z" fill="#0d9488">Namespace easyshop-gcp</text>
+<rect class="zone" x="980" y="640" width="455" height="244" rx="8" stroke="#64748b"/>
+<text x="996" y="666" class="z" fill="#64748b">Namespace monitoring</text>
 <g class="c">
 <rect class="box" x="30" y="130" width="200" height="70" rx="6"/><text class="h" x="130" y="160">Developer</text><text class="s" x="130" y="182">code and manifests</text>
 <rect class="box" x="30" y="290" width="200" height="70" rx="6"/><text class="h" x="130" y="320">GitHub</text><text class="s" x="130" y="342">single source of truth</text>
 <rect class="box" x="30" y="480" width="200" height="70" rx="6"/><text class="h" x="130" y="510">Terraform</text><text class="s" x="130" y="532">builds the platform</text>
 <rect class="box" x="30" y="725" width="200" height="70" rx="6"/><text class="h" x="130" y="755">You</text><text class="s" x="130" y="777">browser on 127.0.0.1</text>
-<rect class="box" x="30" y="830" width="200" height="70" rx="6" style="stroke:#fb7185"/><text class="h" x="130" y="860">Slack</text><text class="s" x="130" y="882">#easyshop-alerts</text>
-<rect class="box" x="310" y="185" width="310" height="70" rx="6"/><text class="h" x="465" y="215">Jenkins :8080</text><text class="s" x="465" y="237">builds, 952 unit and 39 live tests</text>
+<rect class="box" x="30" y="830" width="200" height="70" rx="6" style="stroke:#be185d"/><text class="h" x="130" y="860">Slack</text><text class="s" x="130" y="882">#easyshop-alerts</text>
+<rect class="box" x="310" y="185" width="310" height="70" rx="6"/><text class="h" x="465" y="215">Jenkins :8080</text><text class="s" x="465" y="237">build, unit tests, live tests</text>
 <rect class="box" x="310" y="285" width="310" height="70" rx="6"/><text class="h" x="465" y="315">SonarQube :9000</text><text class="s" x="465" y="337">quality gate must pass</text>
 <rect class="box" x="310" y="385" width="310" height="70" rx="6"/><text class="h" x="465" y="415">Gitleaks, Trivy, SBOM</text><text class="s" x="465" y="437">no secrets, no HIGH or CRITICAL</text>
-<rect class="box" x="310" y="500" width="310" height="70" rx="6" style="stroke:#fbbf24"/><text class="h" x="465" y="530">Two approvals by a person</text><text class="s" x="465" y="552">publish, then deploy</text>
+<rect class="box" x="310" y="500" width="310" height="70" rx="6" style="stroke:#b45309"/><text class="h" x="465" y="530">Two approvals by a person</text><text class="s" x="465" y="552">publish, then deploy</text>
 <rect class="box" x="690" y="190" width="220" height="70" rx="6"/><text class="h" x="800" y="220">Artifact Registry</text><text class="s" x="800" y="242">images pinned by digest</text>
 <rect class="box" x="690" y="330" width="220" height="70" rx="6"/><text class="h" x="800" y="360">Secret Manager</text><text class="s" x="800" y="382">read by Workload Identity</text>
 <rect class="box" x="690" y="500" width="220" height="70" rx="6"/><text class="h" x="800" y="530">Disk snapshots</text><text class="s" x="800" y="552">backup and restore test</text>
@@ -70,4 +70,5 @@
 <circle cx="935" cy="705" r="12"/><text x="935" y="710">12</text>
 <circle cx="600" cy="845" r="12"/><text x="600" y="850">13</text>
 </g>
+<path d="M30 953h34" stroke="#1d6fb8" stroke-width="3"/><text class="s" x="72" y="958">build and delivery</text><path d="M229.20000000000002 953h34" stroke="#0d9488" stroke-width="3"/><text class="s" x="271.20000000000005" y="958">GitOps deployment</text><path d="M421.0 953h34" stroke="#64748b" stroke-width="3"/><text class="s" x="463.0" y="958">metrics</text><path d="M538.8 953h34" stroke="#b45309" stroke-width="3"/><text class="s" x="580.8" y="958">access with Google login</text><path d="M782.4 953h34" stroke="#be185d" stroke-width="3"/><text class="s" x="824.4" y="958">alerts and results</text>
 </svg>

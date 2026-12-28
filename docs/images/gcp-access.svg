@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1490 590" role="img" aria-label="Service access" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker><style>.bg{fill:#fff}.zone{fill:#f8fafc;stroke-width:1.5}.box{fill:#fff;stroke:#94a3b8;stroke-width:1.2}.h{fill:#0f2a47;font-size:17px;font-weight:600}.s{fill:#475569;font-size:14px}.z{font-size:16px;font-weight:600}.f{fill:none;stroke-width:2;marker-end:url(#a)}.c text{text-anchor:middle}.n{fill:#0f2a47}.k{fill:#fff;font-size:14px;font-weight:700;text-anchor:middle}</style></defs>
+<rect class="bg" width="1490" height="590"/><text x="30" y="44" class="h" style="font-size:24px">Service access</text><text x="30" y="68" class="s">Two ways in, both with Google login and IAM. The browser only opens addresses on 127.0.0.1.</text>
+<rect class="zone" x="30" y="90" width="290" height="440" rx="8" stroke="#64748b"/><text x="46" y="116" class="z" fill="#64748b">Operator or Cloud Shell</text>
+<rect class="zone" x="380" y="90" width="290" height="440" rx="8" stroke="#b45309"/><text x="396" y="116" class="z" fill="#b45309">Google identity check</text>
+<rect class="zone" x="730" y="90" width="290" height="440" rx="8" stroke="#1d6fb8"/><text x="746" y="116" class="z" fill="#1d6fb8">Jenkins VM</text>
+<rect class="zone" x="1080" y="90" width="380" height="440" rx="8" stroke="#0d9488"/><text x="1096" y="116" class="z" fill="#0d9488">GKE cluster</text>
+<g class="c">
+<rect class="box" x="50" y="140" width="250" height="70" rx="6"/><text class="h" x="175" y="170">Browser</text><text class="s" x="175" y="192">127.0.0.1, fixed ports</text>
+<rect class="box" x="50" y="420" width="250" height="70" rx="6"/><text class="h" x="175" y="450">kubectl, gcloud</text><text class="s" x="175" y="472">short-lived token</text>
+<rect class="box" x="400" y="140" width="250" height="70" rx="6"/><text class="h" x="525" y="170">Identity-Aware Proxy</text><text class="s" x="525" y="192">tunnel role, SSH only</text>
+<rect class="box" x="400" y="420" width="250" height="70" rx="6"/><text class="h" x="525" y="450">GKE DNS endpoint</text><text class="s" x="525" y="472">TLS, IAM at each request</text>
+<rect class="box" x="750" y="140" width="250" height="70" rx="6"/><text class="h" x="875" y="170">SSH, port 22</text><text class="s" x="875" y="192">OS Login, forwards the ports</text>
+<rect class="box" x="750" y="240" width="250" height="70" rx="6"/><text class="h" x="875" y="270">Jenkins :8080</text><text class="s" x="875" y="292">local port 8080</text>
+<rect class="box" x="750" y="330" width="250" height="70" rx="6"/><text class="h" x="875" y="360">SonarQube :9000</text><text class="s" x="875" y="382">local port 9000</text>
+<rect class="box" x="1100" y="140" width="165" height="70" rx="6"/><text class="h" x="1182" y="170">Shop</text><text class="s" x="1182" y="192">local port 3400</text>
+<rect class="box" x="1275" y="140" width="165" height="70" rx="6"/><text class="h" x="1357" y="170">Argo CD</text><text class="s" x="1357" y="192">local port 8443</text>
+<rect class="box" x="1100" y="240" width="165" height="70" rx="6"/><text class="h" x="1182" y="270">Grafana</text><text class="s" x="1182" y="292">local port 3000</text>
+<rect class="box" x="1275" y="240" width="165" height="70" rx="6"/><text class="h" x="1357" y="270">Prometheus</text><text class="s" x="1357" y="292">local port 9090</text>
+<rect class="box" x="1100" y="330" width="340" height="70" rx="6"/><text class="h" x="1270" y="360">Alertmanager</text><text class="s" x="1270" y="382">local port 9093</text>
+<rect class="box" x="1100" y="420" width="340" height="70" rx="6"/><text class="h" x="1270" y="450">Kubernetes API</text><text class="s" x="1270" y="472">IP endpoint is off</text>
+</g>
+<path class="f" stroke="#b45309" d="M300 175H398"/><circle class="n" cx="350" cy="175" r="12"/><text class="k" x="350" y="180">1</text>
+<path class="f" stroke="#b45309" d="M650 175H748"/><circle class="n" cx="700" cy="175" r="12"/><text class="k" x="700" y="180">2</text>
+<path class="f" stroke="#1d6fb8" d="M1000 175H1078"/><circle class="n" cx="1040" cy="175" r="12"/><text class="k" x="1040" y="180">3</text>
+<path class="f" stroke="#1d6fb8" d="M875 210V238"/><circle class="n" cx="905" cy="224" r="12"/><text class="k" x="905" y="229">4</text>
+<path class="f" stroke="#b45309" d="M300 455H398"/><circle class="n" cx="350" cy="455" r="12"/><text class="k" x="350" y="460">5</text>
+<path class="f" stroke="#0d9488" d="M650 455H1098"/><circle class="n" cx="875" cy="455" r="12"/><text class="k" x="875" y="460">6</text>
+<path d="M30 569h34" stroke="#b45309" stroke-width="3"/><text class="s" x="72" y="574">checked by Google</text><path d="M221.8 569h34" stroke="#1d6fb8" stroke-width="3"/><text class="s" x="263.8" y="574">SSH tunnel</text><path d="M361.8 569h34" stroke="#0d9488" stroke-width="3"/><text class="s" x="403.8" y="574">Kubernetes API over HTTPS</text>
+</svg>

@@ -38,7 +38,7 @@ needs a second node. In the fifth test Kubernetes restarted a busy pod after slo
 | Slack, 28 December | failed, passed, warning, critical and solved arrived; five repeats gave no message. [Details](slack.md) |
 | Shop switched off | "Problem" in Slack after about 90 seconds, Argo CD reports the difference. After the repair "Solved" and "EasyShop is working" |
 | Portals through the tunnel | 82 of 82 pages complete. Under constant use, short waits of one to two seconds, rarely longer. `kubectl port-forward`, used before, completed 1 of 25 shop pages |
-| Snapshot restored to a temporary disk | same documents as the live database |
+| Snapshot restored to a temporary disk | same document counts as the live database |
 | MongoDB pod replaced | data kept |
 | Deployment rolled back by hand | shop answered, Argo CD reported the difference and returned to Git |
 | GitOps on a temporary branch and namespace | sync, drift detected, repaired, foreign destination refused, all removed |
