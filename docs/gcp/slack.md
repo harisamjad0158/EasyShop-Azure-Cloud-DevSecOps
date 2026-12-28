@@ -25,7 +25,7 @@ the commit. The title opens Grafana or the Jenkins run. These links work while `
 | EasyShop | shop down and solved | critical | real event, 27 December |
 | EasyShop | shop works, once a day and after a repair | status | real event, 28 December |
 | EasyShop | pause notice | status | test, 27 December |
-| Argo CD | cluster differs from Git, and solved | warning | real event, 28 December |
+| Argo CD | cluster differs from Git | warning | real event, 28 December |
 | Jenkins with SonarQube, Trivy, Gitleaks | run failed, run passed again | critical, status | marked test, 28 December |
 | any | warning, critical, solved | warning, critical | marked test, 28 December |
 | Jenkins | message sent by a real run | critical, warning, status | not yet: waits for the next run |
@@ -66,14 +66,17 @@ Result: messages with [TEST] arrive in the channel, and the script prints `OK` f
 | Pipeline passed again | 1 message | 1 |
 | Warning and critical | 2 messages | 2 |
 | The same alert five more times | 0 messages | 0 |
-| Both solved | 2 messages | 2, and 1 real message from Argo CD at the same time |
+| Both solved | 2 messages | 2, and 1 other message |
 | Failed deliveries | 0 | 0 |
 
 | Pipeline | Warning and critical | Solved |
 | --- | --- | --- |
 | ![Pipeline messages](../images/slack-pipeline.png) | ![Warning and critical](../images/slack-alerts.png) | ![Solved](../images/slack-solved.png) |
 
-The pictures are real messages, cropped to the message area. The last message in "Solved" is the real one from Argo CD.
+The pictures are real messages, cropped to the message area.
+
+The other message said "Solved" for the Argo CD difference. The cause was the new version of the rule, not a repair.
+The shop still differs from Git until the next deployment, so "Solved" for Argo CD is not verified yet.
 
 ## Security
 
